@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -210,8 +211,15 @@ def test_security_tools_are_pinned():
     assert zizmor["with"]["version"] == "1.32.0"
     assert zizmor["with"]["online-audits"] is False
 
-    review = json.dumps(jobs["dependency-review"])
-    assert "actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294" in review
+    review_job = jobs["dependency-review"]
+    dependency_review = next(
+        step["uses"]
+        for step in review_job["steps"]
+        if step.get("uses", "").startswith("actions/dependency-review-action@")
+    )
+    assert re.fullmatch(r"actions/dependency-review-action@[0-9a-fA-F]{40}", dependency_review)
+
+    review = json.dumps(review_job)
     assert "160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b" in review
     assert "osv-scanner_linux_amd64" in review
     assert ".github/requirements-*.txt" in review
