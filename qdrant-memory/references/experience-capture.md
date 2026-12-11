@@ -90,6 +90,23 @@ report success.
 
 ## Reuse an existing record
 
+For a repository decision, procedure or rejected approach, record the
+owner/repository, component, and the commit or release you verified. Include
+the reason for the decision and a test or source path relative to the repository
+so another checkout can verify it. Omit local checkout paths and remote URLs
+that contain credentials.
+
+Before applying the lesson, check the current checkout and inspect the cited
+evidence at the current revision. Two worktrees can contain different versions
+of the same component. A fork or another owner's repository can have the same
+name. After a rename or remote change, confirm which project the evidence
+describes before relying on it.
+
+Use the private profile or the explicitly authorized Owner grant selected for
+the task. A matching repository name, remote or working directory grants no
+access. If a shared grant is missing or revoked, stop the shared operation.
+Keep existing private notes in their original scope.
+
 Search before you add a new lesson. When a related record exists, prefer one
 authorized exact-ID update over a second near-duplicate record. State the
 replacement in the new text, including the reason for the change. Keep the
