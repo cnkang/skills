@@ -108,12 +108,17 @@ def test_installed_opencode_connects_scoped_mcp(backend_profile):
         result = subprocess.run(["opencode", "mcp", "list"], env=env, cwd=home, capture_output=True, text=True, timeout=60)
         assert result.returncode == 0, (result.stdout, result.stderr)
         inventory = subprocess.run(["opencode", "api", "mcp.list"], env=env, cwd=home, capture_output=True, text=True, timeout=30)
-        detail = (result.stdout, inventory.stdout, inventory.stderr, connected.stdout)
-        assert "qdrant-memory" in inventory.stdout, detail
-        assert "connected" in inventory.stdout.lower(), detail
+        _assert_opencode_connection(inventory)
     finally:
         subprocess.run(["opencode", "service", "stop"], env=env, cwd=home, capture_output=True, timeout=20)
 
+
+def _assert_opencode_connection(inventory):
+    """Only the named server's API status proves the explicit connection."""
+    assert inventory.returncode == 0, (inventory.stdout, inventory.stderr)
+    rows = json.loads(inventory.stdout)["data"]
+    states = [row["status"]["status"] for row in rows if row["name"] == "qdrant-memory"]
+    assert states == ["connected"]
 
 
 def test_installed_pi_discovers_scoped_mcp(backend_profile):
