@@ -65,14 +65,11 @@ For DeepSeek Harness, read [DSH setup](references/dsh.md). For WorkBuddy, read
 DSH normally exposes `mcp__qdrant-memory__qdrant_memory_search` (and add, update,
 delete under the same prefix). A different configured server name changes that
 prefix. Match the discovered schema and raw tool suffix. Never invent a tool or
-strip scope checks. The latest published npm prerelease
-`@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6` uses launcher
-`0.1.0-rc.15` and Runtime 0.7.3. Published MCP paths provide explicit memory
-tools and do not automatically capture or prefetch conversation turns.
-The prerelease still lacks full protected live-model/Cloud and Desktop GUI
-acceptance. `native-owner` exposes no MCP tools, while `unified-owner` combines
-the lifecycle with four explicit MCP tools. Read [DSH setup](references/dsh.md)
-for current commands and verification boundaries.
+strip scope checks. Do not install, update to, or enable the published npm Bundle
+`@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`: the tarball omits
+`native/index.js`, so all modes fail to load. Keep existing profiles intact.
+For an authorized new explicit MCP setup, use the Python/uvx overlay in
+[DSH setup](references/dsh.md). It does not capture or prefetch turns.
 
 ## Memory judgment
 

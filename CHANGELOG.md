@@ -18,9 +18,9 @@
 - Rewrite the Skill description around the situations that need memory: continuing
   earlier work, applying a past decision or preference, repeating a known problem,
   following an established procedure, or recording a verified lesson.
-- Correct the DSH distribution status. Bundle `0.2.0-rc.6` and launcher
-  `0.1.0-rc.15` are published on npm and select Runtime 0.7.3. Their
-  verification limits stay unchanged.
+- Flag the missing Native entry in published DSH Bundle `0.2.0-rc.6`.
+  Direct authorized new explicit MCP setups to the Python/uvx overlay
+  without changing existing profiles or pins.
 - Align the tool contract text with the shipped schemas: `add` takes text,
   `update` and `delete` take an exact ID, the category filter is an exact match,
   the default search limit is eight records, and each argument is capped. Split

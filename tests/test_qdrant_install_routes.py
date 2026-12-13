@@ -47,11 +47,25 @@ def test_hermes_native_is_first_and_catalog_lag_is_explicit():
 
 def test_dsh_public_prerelease_and_acceptance_are_separate():
     text = (ROOT / "qdrant-memory/references/dsh.md").read_text(encoding="utf-8")
-    assert "latest published Bundle,\n`0.2.0-rc.6`" in text
+    skill = (ROOT / "qdrant-memory/SKILL.md").read_text(encoding="utf-8")
+    for page in (skill, text):
+        normalized = " ".join(page.split())
+        assert (
+            "Do not install, update to, or enable the published npm Bundle "
+            "`@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`"
+        ) in normalized
+        assert "native/index.js" in normalized
+        assert "Python/uvx overlay" in normalized
+        assert "npm prerelease is installable" not in normalized
+    assert "#qdrant-native" in text
+    assert "before mode selection" in text
+    assert "Do not downgrade" in text
+    assert "Roll back to public Bundle" not in text
+    assert "#alternative-pythonuvx-overlay" in text
+    assert "#备选pythonuvx-overlay" in text
     assert "0.1.0-rc.15" in text
     assert "Runtime 0.7.3" in text
     assert "unpublished candidates" not in text
-    assert "npm prerelease is installable" in text
     assert "real-model" in text
     assert "protected Cloud" in text
     assert "Desktop GUI acceptance remains unverified" in text
