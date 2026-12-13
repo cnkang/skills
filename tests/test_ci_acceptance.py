@@ -184,9 +184,13 @@ def test_opencode_connection_requires_one_named_connected_server():
     target = {"name": "qdrant-memory", "status": {"status": "connected"}}
     other = {**target, "name": "qdrant-memory-old"}
     disconnected = {**target, "status": {"status": "disconnected"}}
-    _assert_opencode_connection(inventory(other, target))
+    _assert_opencode_connection(inventory(target))
     for invalid in (
-        inventory(disconnected), inventory(other), inventory(target, disconnected),
+        inventory(disconnected), inventory(other), inventory(target, disconnected), inventory(other, target),
+        inventory({**target, "error": "refused"}),
+        inventory({**target, "status": {"status": "connected", "error": "failed"}}),
+        CompletedProcess(["opencode"], 0, json.dumps({"data": [target], "errors": ["failed"]}), ""),
+        CompletedProcess(["opencode"], 0, '{"data": [], "data": [' + json.dumps(target) + ']}', ""),
         inventory({**target, "status": {"status": "failed"}}, other),
         inventory(target, returncode=1),
     ):
@@ -195,13 +199,18 @@ def test_opencode_connection_requires_one_named_connected_server():
 
 
 def test_pi_inventory_rejects_false_positives():
-    from test_local_agent_mcp import _assert_pi_inventory
+    from test_local_agent_mcp import _assert_pi_inventory, _inventory_json
 
     tools = ["qdrant_memory_search", "qdrant_memory_add", "qdrant_memory_update", "qdrant_memory_delete"]
     server = {"name": "qdrant-memory", "enabled": True, "state": "connected", "tools": tools}
     _assert_pi_inventory({"servers": [server], "errors": []})
+    with pytest.raises(AssertionError, match="duplicate inventory key"):
+        _inventory_json('{"servers": [{"state": "disconnected", "state": "connected"}]}')
+    with pytest.raises(AssertionError):
+        _assert_pi_inventory({"servers": [server], "error": "failed", "errors": []})
     for change in (
         {"name": "other"}, {"enabled": False}, {"state": "disconnected"},
+        {"error": "failed"}, {"errors": ["failed"]},
         {"tools": tools[:-1] + ["qdrant_memory_delete_all"]},
         {"tools": tools + [tools[0]]}, {"tools": tools + ["unexpected"]},
         {"tools": dict.fromkeys(tools)},

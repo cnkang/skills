@@ -7,7 +7,6 @@ import queue
 import shutil
 import socket
 import subprocess
-import sys
 import sysconfig
 import threading
 
@@ -113,12 +112,30 @@ def test_installed_opencode_connects_scoped_mcp(backend_profile):
         subprocess.run(["opencode", "service", "stop"], env=env, cwd=home, capture_output=True, timeout=20)
 
 
+def _inventory_json(raw):
+    """Do not let a second JSON key erase an earlier failure or server."""
+    def unique_fields(pairs):
+        row = dict(pairs)
+        assert len(row) == len(pairs), "duplicate inventory key"
+        return row
+
+    return json.loads(raw, object_pairs_hook=unique_fields)
+
+
 def _assert_opencode_connection(inventory):
     """Only the named server's API status proves the explicit connection."""
     assert inventory.returncode == 0, (inventory.stdout, inventory.stderr)
-    rows = json.loads(inventory.stdout)["data"]
-    states = [row["status"]["status"] for row in rows if row["name"] == "qdrant-memory"]
-    assert states == ["connected"]
+    report = _inventory_json(inventory.stdout)
+    rows = report["data"]
+    assert isinstance(rows, list)
+    assert len(rows) == 1
+    server = rows[0]
+    status = server["status"]
+    assert server["name"] == "qdrant-memory"
+    assert status["status"] == "connected"
+    for item in (report, server, status):
+        assert item.get("error") is None
+        assert item.get("errors", []) == []
 
 
 def test_installed_pi_discovers_scoped_mcp(backend_profile):
@@ -131,15 +148,19 @@ def test_installed_pi_discovers_scoped_mcp(backend_profile):
     assert result.returncode == 0, (result.stdout, result.stderr)
     result = subprocess.run([*pi, "mcp", "list", "--json"], env=env, cwd=home, capture_output=True, text=True, timeout=45)
     assert result.returncode == 0, (result.stdout, result.stderr)
-    _assert_pi_inventory(json.loads(result.stdout))
+    _assert_pi_inventory(_inventory_json(result.stdout))
 
 
 def _assert_pi_inventory(inventory):
     """The disposable profile has exactly one server; names in errors are not tools."""
+    assert inventory.get("error") is None
     assert inventory["errors"] == []
+    assert isinstance(inventory["servers"], list)
     assert len(inventory["servers"]) == 1
     server = inventory["servers"][0]
     assert server["name"] == "qdrant-memory"
+    assert server.get("error") is None
+    assert server.get("errors", []) == []
     assert server["enabled"] is True
     assert server["state"] == "connected"
     assert isinstance(server["tools"], list)
