@@ -173,6 +173,28 @@ def test_pi_host_is_locked_required_and_rejects_skips():
     assert (directory / ".npmrc").read_text(encoding="utf-8").strip() == "ignore-scripts=true"
 
 
+def test_pi_inventory_rejects_false_positives():
+    from test_local_agent_mcp import _assert_pi_inventory
+
+    tools = ["qdrant_memory_search", "qdrant_memory_add", "qdrant_memory_update", "qdrant_memory_delete"]
+    server = {"name": "qdrant-memory", "enabled": True, "state": "connected", "tools": tools}
+    _assert_pi_inventory({"servers": [server], "errors": []})
+    for change in (
+        {"name": "other"}, {"enabled": False}, {"state": "disconnected"},
+        {"tools": tools[:-1] + ["qdrant_memory_delete_all"]},
+        {"tools": tools + [tools[0]]}, {"tools": tools + ["unexpected"]},
+        {"tools": dict.fromkeys(tools)},
+    ):
+        with pytest.raises(AssertionError):
+            _assert_pi_inventory({"servers": [{**server, **change}], "errors": []})
+    with pytest.raises(AssertionError):
+        _assert_pi_inventory({"servers": [server, server], "errors": []})
+    with pytest.raises(AssertionError):
+        _assert_pi_inventory({"servers": [server], "errors": ["server failed"]})
+    with pytest.raises(AssertionError):
+        _assert_pi_inventory({"servers": [{**server, "tools": tools[:-1]}], "errors": ["missing qdrant_memory_delete"]})
+
+
 def test_standalone_acceptance_has_no_hermes_checkout_and_rejects_skips():
     jobs = yaml.safe_load((ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8"))["jobs"]
     job = jobs["qdrant-standalone"]

@@ -126,5 +126,18 @@ def test_installed_pi_discovers_scoped_mcp(backend_profile):
     assert result.returncode == 0, (result.stdout, result.stderr)
     result = subprocess.run([*pi, "mcp", "list", "--json"], env=env, cwd=home, capture_output=True, text=True, timeout=45)
     assert result.returncode == 0, (result.stdout, result.stderr)
-    for operation in ("search", "add", "update", "delete"):
-        assert "qdrant_memory_" + operation in result.stdout, (result.stdout, result.stderr)
+    _assert_pi_inventory(json.loads(result.stdout))
+
+
+def _assert_pi_inventory(inventory):
+    """The disposable profile has exactly one server; names in errors are not tools."""
+    assert inventory["errors"] == []
+    assert len(inventory["servers"]) == 1
+    server = inventory["servers"][0]
+    assert server["name"] == "qdrant-memory"
+    assert server["enabled"] is True
+    assert server["state"] == "connected"
+    assert isinstance(server["tools"], list)
+    assert sorted(server["tools"]) == [
+        "qdrant_memory_add", "qdrant_memory_delete", "qdrant_memory_search", "qdrant_memory_update"
+    ]
