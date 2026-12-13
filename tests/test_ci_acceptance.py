@@ -173,6 +173,27 @@ def test_pi_host_is_locked_required_and_rejects_skips():
     assert (directory / ".npmrc").read_text(encoding="utf-8").strip() == "ignore-scripts=true"
 
 
+def test_opencode_connection_requires_one_named_connected_server():
+    import json
+    from subprocess import CompletedProcess
+    from test_local_agent_mcp import _assert_opencode_connection
+
+    def inventory(*rows, returncode=0):
+        return CompletedProcess(["opencode", "api", "mcp.list"], returncode, json.dumps({"data": rows}), "")
+
+    target = {"name": "qdrant-memory", "status": {"status": "connected"}}
+    other = {**target, "name": "qdrant-memory-old"}
+    disconnected = {**target, "status": {"status": "disconnected"}}
+    _assert_opencode_connection(inventory(other, target))
+    for invalid in (
+        inventory(disconnected), inventory(other), inventory(target, disconnected),
+        inventory({**target, "status": {"status": "failed"}}, other),
+        inventory(target, returncode=1),
+    ):
+        with pytest.raises(AssertionError):
+            _assert_opencode_connection(invalid)
+
+
 def test_pi_inventory_rejects_false_positives():
     from test_local_agent_mcp import _assert_pi_inventory
 
