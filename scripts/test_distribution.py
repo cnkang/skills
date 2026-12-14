@@ -103,20 +103,22 @@ def selection_cases() -> list[tuple[str, ...]]:
     ]
 
 
-def smoke(cli: Path, temp: Path) -> int:
-    commands = 0
-    node = shutil.which("node")
-    assert node
-    listing = run([node, str(cli), "add", str(ROOT), "--list"], temp, isolated_env(temp / "list-home"))
-    assert all(name in listing for name in SKILLS)
-    commands += 1
+def _host_folder(paths: tuple[str, str], global_scope: bool, cwd: Path, env: dict[str, str]) -> Path:
+    """Return the install directory for one host, scope and method."""
+    if not global_scope:
+        return cwd / paths[0]
+    if paths[0] == ".agents/skills":
+        return Path(env["HOME"]) / ".agents/skills"
+    return Path(env["HOME"]) / paths[1]
+
+
+def _smoke_selections(node: str, cli: Path, temp: Path) -> int:
     for number, selected in enumerate(selection_cases()):
         base = temp / f"subset-{number}"
         cwd = base / "project"
         cwd.mkdir(parents=True)
         env = isolated_env(base / "home")
         run([node, str(cli), "add", str(ROOT), "--skill", *selected, "-a", "codex", "-y"], cwd, env)
-        commands += 1
         folder = cwd / ".agents/skills"
         assert {p.name for p in folder.iterdir() if (p / "SKILL.md").exists()} == set(selected)
         for name in selected:
@@ -124,8 +126,11 @@ def smoke(cli: Path, temp: Path) -> int:
         before = {name: hash_folder(folder / name) for name in selected}
         run([node, str(cli), "add", str(ROOT), "--skill", *selected, "-a", "codex", "-y"], cwd, env)
         assert before == {name: hash_folder(folder / name) for name in selected}
-        commands += 1
     print(f"PASS: {len(selection_cases())} selections and repeat installation (all 15 legacy subsets retained)", flush=True)
+    return 2 * len(selection_cases())
+
+
+def _smoke_hosts(node: str, cli: Path, temp: Path) -> int:
     # Every named host/scope/method; Qdrant packages additionally on Codex/Hermes.
     for agent, paths in AGENTS.items():
         for global_scope in (False, True):
@@ -137,12 +142,15 @@ def smoke(cli: Path, temp: Path) -> int:
                 flags = (["-g"] if global_scope else []) + (["--copy"] if copy else [])
                 selected = (SKILLS[0], *QDRANT_SKILLS) if agent in {"codex", "hermes-agent"} else (SKILLS[0],)
                 run([node, str(cli), "add", str(ROOT), "--skill", *selected, "-a", agent, "-y", *flags], cwd, env)
-                commands += 1
-                folder = Path(env["HOME"]) / (".agents/skills" if paths[0] == ".agents/skills" else paths[1]) if global_scope else cwd / paths[0]
+                folder = _host_folder(paths, global_scope, cwd, env)
                 for name in selected:
                     verify_package(folder / name, env, cwd)
                 assert {p.name for p in folder.iterdir() if (p / "SKILL.md").exists()} == set(selected)
         print(f"PASS: {agent} project/global symlink/copy package installation", flush=True)
+    return len(AGENTS) * 4
+
+
+def _smoke_use(node: str, cli: Path, temp: Path) -> int:
     # Prompt output only: no host executable is started or persistent skill installed.
     base = temp / "use"
     cwd = base / "project"
@@ -152,9 +160,19 @@ def smoke(cli: Path, temp: Path) -> int:
     assert "dev-jev" in prompt
     assert not (cwd / ".agents/skills").exists()
     assert not (Path(env["HOME"]) / ".agents/skills").exists()
-    commands += 1
     print("PASS: single-skill temporary use emits a prompt without persistent installation", flush=True)
-    return commands
+    return 1
+
+
+def smoke(cli: Path, temp: Path) -> int:
+    node = shutil.which("node")
+    assert node
+    listing = run([node, str(cli), "add", str(ROOT), "--list"], temp, isolated_env(temp / "list-home"))
+    assert all(name in listing for name in SKILLS)
+    selections = _smoke_selections(node, cli, temp)
+    hosts = _smoke_hosts(node, cli, temp)
+    use = _smoke_use(node, cli, temp)
+    return 1 + selections + hosts + use
 
 
 def commit_fixture(source: Path, env: dict[str, str]) -> None:
@@ -192,106 +210,157 @@ def github_identifier_tests(cli: Path, temp: Path) -> int:
     return 3
 
 
+def _prepare_update_source(base: Path, env: dict[str, str]) -> tuple[Path, str]:
+    preload = base / "offline-fetch.mjs"
+    preload.write_text('globalThis.fetch = async () => new Response("fixture-only", {status: 404});\n')
+    env["NODE_OPTIONS"] = "--import=" + preload.as_uri()
+    source = base / "source.git"
+    source.mkdir()
+    for name in SKILLS:
+        shutil.copytree(ROOT / name, source / name, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+    run(["git", "init", "-b", "main"], source, env)
+    (source / SKILLS[0] / "references/obsolete-fixture.md").write_text("old reference\n")
+    commit_fixture(source, env)
+    run(["git", "tag", "fixture-v1"], source, env)
+    # A Git URL and branch/ref semantics with no external service or credentials.
+    url = "https://skills-fixture.invalid/fixtures/source.git"
+    env.update({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": f"url.{source.as_uri()}.insteadOf", "GIT_CONFIG_VALUE_0": url})
+    return source, url
+
+
+def _modify_update_source(source: Path, env: dict[str, str]) -> None:
+    # Change only references/scripts, never metadata.version: hash-based updates.
+    for name in SKILLS:
+        references = source / name / "references"
+        references.mkdir(exist_ok=True)
+        (references / "update-fixture.md").write_text("new reference\n")
+        scripts = source / name / "scripts"
+        if scripts.is_dir():
+            (scripts / "update_fixture.py").write_text('print("new helper")\n')
+    (source / SKILLS[0] / "references/obsolete-fixture.md").unlink()
+    commit_fixture(source, env)
+
+
+def _add_skills(node: str, cli: Path, cwd: Path, env: dict[str, str], names, origin: str, scope_flags, method) -> None:
+    run([node, str(cli), "add", origin, "--skill", *names, "-a", "codex", "-y", *scope_flags, *method], cwd, env)
+
+
+def _update_skills(node: str, cli: Path, cwd: Path, env: dict[str, str], names, scope: str) -> str:
+    output = run([node, str(cli), "update", *names, "-g" if scope == "global" else "-p", "-y"], cwd, env)
+    if "Failed" in output or "Cannot" in output or "could not" in output:
+        raise RuntimeError(output)
+    return output
+
+
+def _installed_folder(cwd: Path, env: dict[str, str], scope: str) -> Path:
+    if scope == "global":
+        return Path(env["HOME"]) / ".agents/skills"
+    return cwd / ".agents/skills"
+
+
+def _lock_path(cwd: Path, env: dict[str, str], scope: str) -> Path:
+    if scope == "global":
+        return Path(env["XDG_STATE_HOME"]) / "skills/.skill-lock.json"
+    return cwd / "skills-lock.json"
+
+
+def _assert_first_update(installed: Path, before: dict[str, str], update_output: str) -> None:
+    assert hash_folder(installed / SKILLS[0]) != before[SKILLS[0]], update_output
+    assert not (installed / SKILLS[0] / "references/obsolete-fixture.md").exists()
+    for name in SKILLS[1:]:
+        assert hash_folder(installed / name) == before[name]
+
+
+def _assert_selected_update(installed: Path, before: dict[str, str], first_updated: str, selected_update) -> None:
+    assert hash_folder(installed / SKILLS[0]) == first_updated
+    assert hash_folder(installed / SKILLS[3]) == before[SKILLS[3]]
+    for name in selected_update:
+        assert (installed / name / "references/update-fixture.md").exists()
+        if name in HELPERS:
+            assert (installed / name / "scripts/update_fixture.py").exists()
+        else:
+            assert not (installed / name / "scripts").exists()
+
+
+def _assert_pinned_update(node, cli, cwd, env, installed, url, scope, scope_flags, method) -> None:
+    # Pinned ref keeps old content; changing version cannot migrate source/ref.
+    _add_skills(node, cli, cwd, env, [SKILLS[3]], url + "#fixture-v1", scope_flags, method)
+    pinned = hash_folder(installed / SKILLS[3])
+    _update_skills(node, cli, cwd, env, [SKILLS[3]], scope)
+    assert hash_folder(installed / SKILLS[3]) == pinned
+
+
+def _assert_source_migration(node, cli, cwd, env, installed, first_updated, source, scope, scope_flags, method) -> str:
+    # A deliberate re-add migrates the source and leaves other skills intact.
+    migrated = cwd.parent / "migrated.git"
+    shutil.copytree(source, migrated, ignore=shutil.ignore_patterns(".git"))
+    run(["git", "init", "-b", "main"], migrated, env)
+    (migrated / SKILLS[3] / "references/migration-fixture.md").write_text("new source\n")
+    commit_fixture(migrated, env)
+    second_url = "https://skills-fixture.invalid/fixtures/migrated.git"
+    env.update({"GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_1": f"url.{migrated.as_uri()}.insteadOf", "GIT_CONFIG_VALUE_1": second_url})
+    _add_skills(node, cli, cwd, env, [SKILLS[3]], second_url, scope_flags, method)
+    lock = json.loads(_lock_path(cwd, env, scope).read_text())
+    assert lock["skills"][SKILLS[3]]["sourceUrl"] == second_url
+    assert (installed / SKILLS[3] / "references/migration-fixture.md").exists()
+    assert hash_folder(installed / SKILLS[0]) == first_updated
+    return second_url
+
+
+def _assert_qdrant_update(node, cli, cwd, env, installed, lock_path, url, second_url, scope, scope_flags, method) -> None:
+    # The Qdrant package follows the same pinned/ref and source rules.
+    name = QDRANT_SKILLS[-1]
+    stable = {n: hash_folder(installed / n) for n in SKILLS if n != name}
+    _add_skills(node, cli, cwd, env, [name], url + "#fixture-v1", scope_flags, method)
+    pinned = hash_folder(installed / name)
+    _update_skills(node, cli, cwd, env, [name], scope)
+    assert hash_folder(installed / name) == pinned
+    _add_skills(node, cli, cwd, env, [name], second_url, scope_flags, method)
+    lock = json.loads(lock_path.read_text())
+    assert lock["skills"][name]["sourceUrl"] == second_url
+    assert (installed / name / "references/update-fixture.md").exists()
+    assert stable == {n: hash_folder(installed / n) for n in stable}
+
+
+def _update_case(node: str, cli: Path, temp: Path, scope: str, copy: bool) -> int:
+    base = temp / f"update-{scope}-{copy}"
+    cwd = base / "project"
+    cwd.mkdir(parents=True)
+    env = isolated_env(base / "home")
+    source, url = _prepare_update_source(base, env)
+    scope_flags = ["-g"] if scope == "global" else []
+    method = ["--copy"] if copy else []
+    _add_skills(node, cli, cwd, env, SKILLS, url, scope_flags, method)
+    installed = _installed_folder(cwd, env, scope)
+    before = {n: hash_folder(installed / n) for n in SKILLS}
+    _modify_update_source(source, env)
+    update_output = _update_skills(node, cli, cwd, env, [SKILLS[0]], scope)
+    _assert_first_update(installed, before, update_output)
+    first_updated = hash_folder(installed / SKILLS[0])
+    selected_update = [SKILLS[1], SKILLS[2], *QDRANT_SKILLS]
+    _update_skills(node, cli, cwd, env, selected_update, scope)
+    _assert_selected_update(installed, before, first_updated, selected_update)
+    _assert_pinned_update(node, cli, cwd, env, installed, url, scope, scope_flags, method)
+    second_url = _assert_source_migration(
+        node, cli, cwd, env, installed, first_updated, source, scope, scope_flags, method
+    )
+    _assert_qdrant_update(
+        node, cli, cwd, env, installed, _lock_path(cwd, env, scope), url, second_url,
+        scope, scope_flags, method,
+    )
+    for name in SKILLS:
+        verify_package(installed / name, env, cwd)
+    print(f"PASS: {scope} {'copy' if copy else 'symlink'} selective updates, hash changes, deletion, pinned ref and source migration", flush=True)
+    return 9
+
+
 def update_tests(cli: Path, temp: Path) -> int:
     node = shutil.which("node")
     assert node
     count = 0
     for scope in ("project", "global"):
         for copy in (False, True):
-            base = temp / f"update-{scope}-{copy}"
-            cwd = base / "project"
-            cwd.mkdir(parents=True)
-            env = isolated_env(base / "home")
-            preload = base / "offline-fetch.mjs"
-            preload.write_text('globalThis.fetch = async () => new Response("fixture-only", {status: 404});\n')
-            env["NODE_OPTIONS"] = "--import=" + preload.as_uri()
-            source = base / "source.git"
-            source.mkdir()
-            for name in SKILLS:
-                shutil.copytree(ROOT / name, source / name, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
-            run(["git", "init", "-b", "main"], source, env)
-            (source / SKILLS[0] / "references/obsolete-fixture.md").write_text("old reference\n")
-            commit_fixture(source, env)
-            run(["git", "tag", "fixture-v1"], source, env)
-            # A Git URL and branch/ref semantics with no external service or credentials.
-            url = "https://skills-fixture.invalid/fixtures/source.git"
-            env.update({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": f"url.{source.as_uri()}.insteadOf", "GIT_CONFIG_VALUE_0": url})
-            scope_flags = ["-g"] if scope == "global" else []
-            method = ["--copy"] if copy else []
-            def add(names, origin=url, extra=()):
-                nonlocal count
-                run([node, str(cli), "add", origin, "--skill", *names, "-a", "codex", "-y", *scope_flags, *method, *extra], cwd, env)
-                count += 1
-            def update(names):
-                nonlocal count
-                output = run([node, str(cli), "update", *names, "-g" if scope == "global" else "-p", "-y"], cwd, env)
-                if "Failed" in output or "Cannot" in output or "could not" in output:
-                    raise RuntimeError(output)
-                count += 1
-                return output
-            add(SKILLS)
-            installed = Path(env["HOME"]) / ".agents/skills" if scope == "global" else cwd / ".agents/skills"
-            before = {n: hash_folder(installed / n) for n in SKILLS}
-            # Change only references/scripts, never metadata.version: hash-based updates.
-            for name in SKILLS:
-                references = source / name / "references"
-                references.mkdir(exist_ok=True)
-                (references / "update-fixture.md").write_text("new reference\n")
-                scripts = source / name / "scripts"
-                if scripts.is_dir():
-                    (scripts / "update_fixture.py").write_text('print("new helper")\n')
-            (source / SKILLS[0] / "references/obsolete-fixture.md").unlink()
-            commit_fixture(source, env)
-            update_output = update([SKILLS[0]])
-            assert hash_folder(installed / SKILLS[0]) != before[SKILLS[0]], update_output
-            assert not (installed / SKILLS[0] / "references/obsolete-fixture.md").exists()
-            for name in SKILLS[1:]:
-                assert hash_folder(installed / name) == before[name]
-            first_updated = hash_folder(installed / SKILLS[0])
-            selected_update = [SKILLS[1], SKILLS[2], *QDRANT_SKILLS]
-            update(selected_update)
-            assert hash_folder(installed / SKILLS[0]) == first_updated
-            assert hash_folder(installed / SKILLS[3]) == before[SKILLS[3]]
-            for name in selected_update:
-                assert (installed / name / "references/update-fixture.md").exists()
-                if name in HELPERS:
-                    assert (installed / name / "scripts/update_fixture.py").exists()
-                else:
-                    assert not (installed / name / "scripts").exists()
-            # Pinned ref keeps old content; changing version cannot migrate source/ref.
-            add([SKILLS[3]], url + "#fixture-v1")
-            pinned = hash_folder(installed / SKILLS[3])
-            update([SKILLS[3]])
-            assert hash_folder(installed / SKILLS[3]) == pinned
-            # A deliberate re-add migrates the source and leaves other skills intact.
-            migrated = base / "migrated.git"
-            shutil.copytree(source, migrated, ignore=shutil.ignore_patterns(".git"))
-            run(["git", "init", "-b", "main"], migrated, env)
-            (migrated / SKILLS[3] / "references/migration-fixture.md").write_text("new source\n")
-            commit_fixture(migrated, env)
-            second_url = "https://skills-fixture.invalid/fixtures/migrated.git"
-            env.update({"GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_1": f"url.{migrated.as_uri()}.insteadOf", "GIT_CONFIG_VALUE_1": second_url})
-            add([SKILLS[3]], second_url)
-            lock_path = Path(env["XDG_STATE_HOME"]) / "skills/.skill-lock.json" if scope == "global" else cwd / "skills-lock.json"
-            lock = json.loads(lock_path.read_text())
-            assert lock["skills"][SKILLS[3]]["sourceUrl"] == second_url
-            assert (installed / SKILLS[3] / "references/migration-fixture.md").exists()
-            assert hash_folder(installed / SKILLS[0]) == first_updated
-            # The Qdrant package follows the same pinned/ref and source rules.
-            name = QDRANT_SKILLS[-1]
-            stable = {n: hash_folder(installed / n) for n in SKILLS if n != name}
-            add([name], url + "#fixture-v1")
-            pinned = hash_folder(installed / name)
-            update([name])
-            assert hash_folder(installed / name) == pinned
-            add([name], second_url)
-            lock = json.loads(lock_path.read_text())
-            assert lock["skills"][name]["sourceUrl"] == second_url
-            assert (installed / name / "references/update-fixture.md").exists()
-            assert stable == {n: hash_folder(installed / n) for n in stable}
-            for name in SKILLS:
-                verify_package(installed / name, env, cwd)
-            print(f"PASS: {scope} {'copy' if copy else 'symlink'} selective updates, hash changes, deletion, pinned ref and source migration", flush=True)
+            count += _update_case(node, cli, temp, scope, copy)
     return count
 
 

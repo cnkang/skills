@@ -118,7 +118,8 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
     selected_runtime = next(step for step in current["steps"]
                             if step.get("name") == "Install current hash-locked Runtime wheel")
     assert "requirements-runtime-qdrant-memory-0.7.3.txt" in selected_runtime["run"]
-    assert "--require-hashes" in selected_runtime["run"] and "--no-deps" in selected_runtime["run"]
+    assert "--require-hashes" in selected_runtime["run"]
+    assert "--no-deps" in selected_runtime["run"]
     resolve_runtime = next(step for step in current["steps"]
                            if step.get("name") == "Resolve installed Runtime plugin package")
     assert "importlib.metadata.version" in resolve_runtime["run"]
@@ -145,7 +146,8 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
     assert probe_install["env"]["QDRANT_RUNTIME_VERSION"] == "${{ inputs.qdrant_runtime_probe_version }}"
     assert "0.6.0|0.6.1|0.6.2|0.7.0|0.7.1|0.7.2|0.7.3" in probe_install["run"]
     assert "requirements-runtime-qdrant-memory-${QDRANT_RUNTIME_VERSION}.txt" in probe_install["run"]
-    assert "--require-hashes" in probe_install["run"] and "--no-deps" in probe_install["run"]
+    assert "--require-hashes" in probe_install["run"]
+    assert "--no-deps" in probe_install["run"]
     assert set(jobs["required-checks"]["needs"]) == {
         "packages", "distribution", "qdrant-contract", "qdrant-e2e",
         "qdrant-current-runtime-e2e", "pi-host", "qdrant-standalone", "sonarcloud",
