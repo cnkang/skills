@@ -81,10 +81,13 @@ results for the exact pushed commit before merging.
 ## Standalone memory and installed local CLIs
 
 The required three-platform standalone job installs the immutable additive
-backend with its MCP extra. It runs eight real CLI/official-client contracts
-plus 19 public API/protocol boundary tests without Hermes source. It also runs
-the locked Pi 1.1.0 CLI. This run requires a successful stdio connection and
-discovery of four memory tools. It also adds a cross-client test: two different
+backend (Runtime 0.2.2 source `c85d2bce`) with its MCP extra. It runs eight real
+CLI/official-client contracts plus 19 public API/protocol boundary tests without
+Hermes source. It also runs the locked Pi 1.1.0 CLI. The test parses
+`pi mcp list --json` and requires exactly one enabled, connected `qdrant-memory`
+server with exactly the four canonical tools and no reported errors. Text
+output, repeated JSON keys, similar server names, failed siblings and extra,
+missing or duplicate tools all fail. It also adds a cross-client test: two different
 MCP client names share persisted records in the same fixed scope. A separate
 agent scope cannot search or delete them. Every report rejects skips.
 The cross-client names are protocol fixtures, not real-model executions.
@@ -99,12 +102,24 @@ QDRANT_STANDALONE_E2E=1 QDRANT_STANDALONE_ROOT=/path/standalone-backend \
   python -m pytest -q tests/test_shared_memory_mcp.py
 ```
 
-Local 2026-10-12 results: Codex CLI 0.160.0, OpenCode 2.0.24 and Pi 1.1.0
-passed three tests. Shared-scope acceptance passed separately. Codex's actual
-app-server discovers four tools and calls add/search. Pi's actual CLI connects
-and inventories the tools. OpenCode registers in isolated global configuration
-and verifies the saved executable, profile arguments and enabled local entry.
-It then adds and connects the runtime through its API and verifies the
-connected inventory. Its project CLI listing can reflect a different loaded location.
-This test does not certify automatic project-config activation. No paid model,
+Each host check parses the structured response and accepts only the named
+server and its exact inventory. `tests/test_ci_acceptance.py` holds the negative
+controls and asserts that each historical case passed the replaced substring
+checks.
+
+| Host | Interface checked | Assertion |
+|---|---|---|
+| Codex CLI | `app-server` `mcpServerStatus/list` and `mcpServer/tool/call` | One `qdrant-memory` server, `runtimeStatus` connected, no `toolsError`, exactly four named tools; add, search, update, search, delete and search on the same exact ID |
+| OpenCode | `opencode api mcp.list` after explicit `experimental.mcp.add`/`connect` | One `qdrant-memory` row with status `connected` and no errors. OpenCode 2.5.1 does not report tool names here, so this check does not inventory tools |
+| Pi | `pi mcp list --json` | As in the required job above |
+
+Local 2026-12-14 results (macOS arm64, Node.js 24.18.0, Python 3.11, PyPI
+Runtime 0.7.3 with MCP SDK 2.3.0): Codex CLI 0.170.0, 0.177.4 and
+0.178.0-alpha.5, OpenCode 2.5.1, and Pi 1.1.0 and 1.10.0 each passed their test.
+Shared-scope acceptance passed separately. Earlier 2026-10-12 results (Codex
+0.160.0, OpenCode 2.0.24, Pi 1.1.0) used substring checks and are superseded.
+OpenCode registers in isolated global configuration and verifies the saved
+executable, profile arguments and enabled local entry. Its project CLI listing
+can reflect a different loaded location. These tests do not certify automatic
+project-config activation, desktop apps or model-driven tool use. No paid model,
 account authentication, production profile or real embedding service is used.

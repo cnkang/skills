@@ -1,6 +1,8 @@
 """Acceptance gates must fail closed on missing/skipped runtime tests."""
+import json
 import sys
 from pathlib import Path
+from subprocess import CompletedProcess
 
 import pytest
 import yaml
@@ -173,26 +175,65 @@ def test_pi_host_is_locked_required_and_rejects_skips():
     assert (directory / ".npmrc").read_text(encoding="utf-8").strip() == "ignore-scripts=true"
 
 
+_PI_TOOLS = ["qdrant_memory_search", "qdrant_memory_add", "qdrant_memory_update", "qdrant_memory_delete"]
+# Shapes recorded from real disposable runs of Pi 1.1.0/1.10.0 `mcp list --json` and OpenCode 2.5.1 `api mcp.list`.
+_PI_SERVER = {
+    "name": "qdrant-memory", "scope": "global", "source": "/tmp/pi-agent/mcp.json", "enabled": True,
+    "exposure": "codemode", "transport": "/tmp/bin/qdrant-memory --home /tmp/profile mcp",
+    "state": "connected", "tools": _PI_TOOLS,
+}
+_OPENCODE_SERVER = {"name": "qdrant-memory", "status": {"status": "connected"}}
+
+
+def _legacy_pi_accepts(stdout):
+    """The replaced stdout-substring check; every historical negative must have passed it."""
+    return all("qdrant_memory_" + operation in stdout for operation in ("search", "add", "update", "delete"))
+
+
+def _legacy_opencode_accepts(stdout):
+    """The replaced stdout-substring check; every historical negative must have passed it."""
+    return "qdrant-memory" in stdout and "connected" in stdout.lower()
+
+
+def _pi(*servers, errors=(), **extra):
+    return json.dumps({"servers": list(servers), "errors": list(errors), **extra})
+
+
+def _opencode(*rows, **extra):
+    return json.dumps({"location": {"directory": "/tmp/home"}, "data": list(rows), **extra})
+
+
+def _opencode_result(stdout, returncode=0):
+    return CompletedProcess(["opencode", "api", "mcp.list"], returncode, stdout, "")
+
+
 def test_opencode_connection_requires_one_named_connected_server():
-    import json
-    from subprocess import CompletedProcess
     from test_local_agent_mcp import _assert_opencode_connection
 
-    def inventory(*rows, returncode=0):
-        return CompletedProcess(["opencode", "api", "mcp.list"], returncode, json.dumps({"data": rows}), "")
-
-    target = {"name": "qdrant-memory", "status": {"status": "connected"}}
+    target = _OPENCODE_SERVER
     other = {**target, "name": "qdrant-memory-old"}
     disconnected = {**target, "status": {"status": "disconnected"}}
-    _assert_opencode_connection(inventory(target))
+    _assert_opencode_connection(_opencode_result(_opencode(target)))
+    historical = (
+        "qdrant-memory connected\n",
+        _opencode(disconnected), _opencode(other), _opencode(target, disconnected), _opencode(other, target),
+        _opencode({**target, "status": {"status": "failed"}}, other),
+        _opencode({**target, "error": "refused"}),
+        _opencode({**target, "status": {"status": "connected", "error": "failed"}}),
+        _opencode(target, errors=["failed"]),
+        '{"data": [], "data": [' + json.dumps(target) + ']}',
+        _opencode({"name": "qdrant-memory", "status": "connected"}),
+    )
+    for stdout in historical:
+        assert _legacy_opencode_accepts(stdout), stdout
+        with pytest.raises(AssertionError):
+            _assert_opencode_connection(_opencode_result(stdout))
     for invalid in (
-        inventory(disconnected), inventory(other), inventory(target, disconnected), inventory(other, target),
-        inventory({**target, "error": "refused"}),
-        inventory({**target, "status": {"status": "connected", "error": "failed"}}),
-        CompletedProcess(["opencode"], 0, json.dumps({"data": [target], "errors": ["failed"]}), ""),
-        CompletedProcess(["opencode"], 0, '{"data": [], "data": [' + json.dumps(target) + ']}', ""),
-        inventory({**target, "status": {"status": "failed"}}, other),
-        inventory(target, returncode=1),
+        _opencode_result(_opencode(target), returncode=1),
+        # OpenCode reports a disconnected server as "disabled".
+        _opencode_result(_opencode({**target, "status": {"status": "disabled"}})),
+        _opencode_result(""), _opencode_result("[]"), _opencode_result('{"data": ['),
+        _opencode_result(json.dumps({"location": {}})), _opencode_result(_opencode("qdrant-memory")),
     ):
         with pytest.raises(AssertionError):
             _assert_opencode_connection(invalid)
@@ -201,28 +242,54 @@ def test_opencode_connection_requires_one_named_connected_server():
 def test_pi_inventory_rejects_false_positives():
     from test_local_agent_mcp import _assert_pi_inventory, _inventory_json
 
-    tools = ["qdrant_memory_search", "qdrant_memory_add", "qdrant_memory_update", "qdrant_memory_delete"]
-    server = {"name": "qdrant-memory", "enabled": True, "state": "connected", "tools": tools}
-    _assert_pi_inventory({"servers": [server], "errors": []})
+    tools = _PI_TOOLS
+    server = _PI_SERVER
+    _assert_pi_inventory(_inventory_json(_pi(server)))
     with pytest.raises(AssertionError, match="duplicate inventory key"):
         _inventory_json('{"servers": [{"state": "disconnected", "state": "connected"}]}')
-    with pytest.raises(AssertionError):
-        _assert_pi_inventory({"servers": [server], "error": "failed", "errors": []})
-    for change in (
-        {"name": "other"}, {"enabled": False}, {"state": "disconnected"},
-        {"error": "failed"}, {"errors": ["failed"]},
-        {"tools": tools[:-1] + ["qdrant_memory_delete_all"]},
-        {"tools": tools + [tools[0]]}, {"tools": tools + ["unexpected"]},
-        {"tools": dict.fromkeys(tools)},
+    broken = {**server, "name": "qdrant-memory-broken", "transport": "/tmp/missing mcp",
+              "state": "failed", "tools": [], "error": "spawn /tmp/missing ENOENT"}
+    historical = (
+        # Pi's text listing names every tool, but it is not a structured inventory.
+        "qdrant-memory: connected, 4 tools (codemode, global)\n"
+        "  tools: qdrant_memory_search, qdrant_memory_add, qdrant_memory_update, qdrant_memory_delete\n",
+        _pi(server, broken), _pi(server, server),
+        _pi({**server, "name": "qdrant-memory-old"}), _pi({**server, "name": "other"}),
+        _pi({**server, "enabled": False}), _pi({**server, "enabled": "true"}),
+        _pi({**server, "state": "disconnected"}), _pi({**server, "state": "failed"}),
+        _pi({**server, "error": "failed"}), _pi({**server, "errors": ["failed"]}),
+        _pi(server, error="failed"), _pi(server, errors=["server failed"]),
+        _pi({**server, "tools": tools[:-1]}, errors=["missing qdrant_memory_delete"]),
+        _pi({**server, "tools": tools[:-1] + ["qdrant_memory_delete_all"]}),
+        _pi({**server, "tools": tools + [tools[0]]}), _pi({**server, "tools": tools + ["unexpected"]}),
+        _pi({**server, "tools": dict.fromkeys(tools)}), _pi({**server, "tools": [{"name": t} for t in tools]}),
+        '{"servers": [{"state": "failed", ' + json.dumps(server)[1:] + '], "errors": []}',
+    )
+    for stdout in historical:
+        assert _legacy_pi_accepts(stdout), stdout
+        with pytest.raises(AssertionError):
+            _assert_pi_inventory(_inventory_json(stdout))
+    for stdout in ("", "[]", '{"servers": [', _pi(), json.dumps({"servers": [server]})):
+        with pytest.raises(AssertionError):
+            _assert_pi_inventory(_inventory_json(stdout))
+
+
+def test_codex_inventory_requires_the_exact_named_tools():
+    from test_local_agent_mcp import CANONICAL_TOOLS, _assert_codex_inventory
+
+    # Codex 0.170.0/0.177.4 `mcpServerStatus/list` keys tools by name.
+    tools = {name: {"name": name} for name in CANONICAL_TOOLS}
+    server = {"name": "qdrant-memory", "runtimeStatus": "connected", "toolsError": None, "tools": tools}
+    _assert_codex_inventory({"data": [server], "nextCursor": None})
+    renamed = {**{name: tools[name] for name in CANONICAL_TOOLS[:3]}, "qdrant_memory_delete_all": {}}
+    for invalid in (
+        {"data": [{**server, "tools": renamed}]},  # The replaced len()==4 check accepted this.
+        {"data": [{**server, "name": "qdrant-memory-old"}]}, {"data": [server, server]},
+        {"data": [{**server, "runtimeStatus": "failed"}]}, {"data": [{**server, "toolsError": "list failed"}]},
+        {"data": [{**server, "tools": list(tools)}]}, {"data": []}, {},
     ):
         with pytest.raises(AssertionError):
-            _assert_pi_inventory({"servers": [{**server, **change}], "errors": []})
-    with pytest.raises(AssertionError):
-        _assert_pi_inventory({"servers": [server, server], "errors": []})
-    with pytest.raises(AssertionError):
-        _assert_pi_inventory({"servers": [server], "errors": ["server failed"]})
-    with pytest.raises(AssertionError):
-        _assert_pi_inventory({"servers": [{**server, "tools": tools[:-1]}], "errors": ["missing qdrant_memory_delete"]})
+            _assert_codex_inventory(invalid)
 
 
 def test_standalone_acceptance_has_no_hermes_checkout_and_rejects_skips():

@@ -12,6 +12,8 @@ import threading
 
 import pytest
 
+CANONICAL_TOOLS = ["qdrant_memory_add", "qdrant_memory_delete", "qdrant_memory_search", "qdrant_memory_update"]
+
 pytestmark = pytest.mark.skipif(os.environ.get("QDRANT_LOCAL_AGENTS") != "1", reason="installed CLI acceptance is opt-in")
 
 
@@ -72,12 +74,22 @@ def test_installed_codex_discovers_and_calls_scoped_mcp(backend_profile):
         thread = rpc(2, "thread/start", {"cwd": str(home), "model": "fixture", "modelProvider": "openai"})
         thread_id = thread["thread"]["id"]
         inventory = rpc(3, "mcpServerStatus/list", {"threadId": thread_id, "serverName": "qdrant-memory"})
-        server = next(item for item in inventory["data"] if item["name"] == "qdrant-memory")
-        assert len(server["tools"]) == 4, server
-        added = rpc(4, "mcpServer/tool/call", {"threadId": thread_id, "server": "qdrant-memory", "tool": "qdrant_memory_add", "arguments": {"text": "Codex scoped memory"}})
-        assert not added.get("isError"), added
-        result = rpc(5, "mcpServer/tool/call", {"threadId": thread_id, "server": "qdrant-memory", "tool": "qdrant_memory_search", "arguments": {"query": "Codex scoped memory"}})
-        assert "Codex scoped memory" in json.dumps(result), result
+        _assert_codex_inventory(inventory)
+
+        def call(identifier, tool, arguments):
+            result = rpc(identifier, "mcpServer/tool/call", {"threadId": thread_id, "server": "qdrant-memory", "tool": tool, "arguments": arguments})
+            assert not result.get("isError"), result
+            return json.loads(result["content"][0]["text"])
+
+        def found(identifier, query):
+            return {(item["id"], item["text"]) for item in call(identifier, "qdrant_memory_search", {"query": query})["memories"]}
+
+        memory_id = call(4, "qdrant_memory_add", {"text": "Codex scoped memory"})["id"]
+        assert (memory_id, "Codex scoped memory") in found(5, "Codex scoped memory")
+        call(6, "qdrant_memory_update", {"id": memory_id, "text": "Codex corrected memory"})
+        assert {text for item_id, text in found(7, "Codex corrected memory") if item_id == memory_id} == {"Codex corrected memory"}
+        call(8, "qdrant_memory_delete", {"id": memory_id})
+        assert memory_id not in {item_id for item_id, _ in found(9, "Codex corrected memory")}
     finally:
         process.terminate()
         process.wait(timeout=10)
@@ -113,29 +125,46 @@ def test_installed_opencode_connects_scoped_mcp(backend_profile):
 
 
 def _inventory_json(raw):
-    """Do not let a second JSON key erase an earlier failure or server."""
+    """Parse a whole JSON object; text output and repeated keys never count as an inventory."""
     def unique_fields(pairs):
         row = dict(pairs)
         assert len(row) == len(pairs), "duplicate inventory key"
         return row
 
-    return json.loads(raw, object_pairs_hook=unique_fields)
+    try:
+        report = json.loads(raw, object_pairs_hook=unique_fields)
+    except ValueError as error:
+        raise AssertionError(f"inventory is not JSON: {raw[:200]!r}") from error
+    assert isinstance(report, dict), report
+    return report
+
+
+def _only_row(rows):
+    assert isinstance(rows, list), rows
+    assert len(rows) == 1, rows
+    assert isinstance(rows[0], dict), rows
+    return rows[0]
+
+
+def _assert_no_errors(*items):
+    for item in items:
+        assert item.get("error") is None, item
+        assert item.get("errors", []) == [], item
 
 
 def _assert_opencode_connection(inventory):
-    """Only the named server's API status proves the explicit connection."""
+    """Only the named server's API status proves the explicit connection.
+
+    OpenCode 2.5.1's ``mcp.list`` reports name and status only, not tool names.
+    """
     assert inventory.returncode == 0, (inventory.stdout, inventory.stderr)
     report = _inventory_json(inventory.stdout)
-    rows = report["data"]
-    assert isinstance(rows, list)
-    assert len(rows) == 1
-    server = rows[0]
-    status = server["status"]
-    assert server["name"] == "qdrant-memory"
-    assert status["status"] == "connected"
-    for item in (report, server, status):
-        assert item.get("error") is None
-        assert item.get("errors", []) == []
+    server = _only_row(report.get("data"))
+    status = server.get("status")
+    assert isinstance(status, dict), server
+    assert server.get("name") == "qdrant-memory", server
+    assert status.get("status") == "connected", server
+    _assert_no_errors(report, server, status)
 
 
 def test_installed_pi_discovers_scoped_mcp(backend_profile):
@@ -153,17 +182,24 @@ def test_installed_pi_discovers_scoped_mcp(backend_profile):
 
 def _assert_pi_inventory(inventory):
     """The disposable profile has exactly one server; names in errors are not tools."""
-    assert inventory.get("error") is None
-    assert inventory["errors"] == []
-    assert isinstance(inventory["servers"], list)
-    assert len(inventory["servers"]) == 1
-    server = inventory["servers"][0]
-    assert server["name"] == "qdrant-memory"
-    assert server.get("error") is None
-    assert server.get("errors", []) == []
-    assert server["enabled"] is True
-    assert server["state"] == "connected"
-    assert isinstance(server["tools"], list)
-    assert sorted(server["tools"]) == [
-        "qdrant_memory_add", "qdrant_memory_delete", "qdrant_memory_search", "qdrant_memory_update"
-    ]
+    assert inventory.get("errors") == [], inventory
+    server = _only_row(inventory.get("servers"))
+    _assert_no_errors(inventory, server)
+    assert server.get("name") == "qdrant-memory", server
+    assert server.get("enabled") is True, server
+    assert server.get("state") == "connected", server
+    tools = server.get("tools")
+    assert isinstance(tools, list), server
+    assert all(isinstance(tool, str) for tool in tools), server
+    assert sorted(tools) == CANONICAL_TOOLS, server
+
+
+def _assert_codex_inventory(inventory):
+    """Codex reports tools keyed by name; count alone would accept a renamed tool."""
+    server = _only_row(inventory.get("data"))
+    assert server.get("name") == "qdrant-memory", server
+    assert server.get("runtimeStatus") == "connected", server
+    assert server.get("toolsError") is None, server
+    tools = server.get("tools")
+    assert isinstance(tools, dict), server
+    assert sorted(tools) == CANONICAL_TOOLS, server
