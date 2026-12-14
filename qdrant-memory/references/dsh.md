@@ -17,7 +17,10 @@ Loading this Skill does not authorize installing software or modifying a profile
 
 ## Native lifecycle adapter status (source preview only)
 
-The source candidate requires DSH `0.2.2-rc.1` and Node.js `>=24.9.0`.
+The source candidate pins one exact DSH prerelease and its Node.js floor; read
+them from the [MCP guide](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/dsh-integration.md#native-lifecycle-adapter-unreleased-preview)
+instead of assuming a version. A passing source check does not make any npm
+Bundle installable.
 The published launcher pin is `0.1.0-rc.15` and selects Runtime 0.7.3.
 The private Native module is not a separate publication.
 Runtime 0.6.2 added recovery for persisted Owner events.
