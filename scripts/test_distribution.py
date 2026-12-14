@@ -130,22 +130,29 @@ def _smoke_selections(node: str, cli: Path, temp: Path) -> int:
     return 2 * len(selection_cases())
 
 
+def _smoke_host_case(
+    node: str, cli: Path, paths: tuple[str, str], agent: str,
+    global_scope: bool, copy: bool, temp: Path,
+) -> None:
+    base = temp / f"host-{agent}-{global_scope}-{copy}"
+    cwd = base / "project"
+    cwd.mkdir(parents=True)
+    env = isolated_env(base / "home")
+    flags = (["-g"] if global_scope else []) + (["--copy"] if copy else [])
+    selected = (SKILLS[0], *QDRANT_SKILLS) if agent in {"codex", "hermes-agent"} else (SKILLS[0],)
+    run([node, str(cli), "add", str(ROOT), "--skill", *selected, "-a", agent, "-y", *flags], cwd, env)
+    folder = _host_folder(paths, global_scope, cwd, env)
+    for name in selected:
+        verify_package(folder / name, env, cwd)
+    assert {p.name for p in folder.iterdir() if (p / "SKILL.md").exists()} == set(selected)
+
+
 def _smoke_hosts(node: str, cli: Path, temp: Path) -> int:
     # Every named host/scope/method; Qdrant packages additionally on Codex/Hermes.
     for agent, paths in AGENTS.items():
         for global_scope in (False, True):
             for copy in (False, True):
-                base = temp / f"host-{agent}-{global_scope}-{copy}"
-                cwd = base / "project"
-                cwd.mkdir(parents=True)
-                env = isolated_env(base / "home")
-                flags = (["-g"] if global_scope else []) + (["--copy"] if copy else [])
-                selected = (SKILLS[0], *QDRANT_SKILLS) if agent in {"codex", "hermes-agent"} else (SKILLS[0],)
-                run([node, str(cli), "add", str(ROOT), "--skill", *selected, "-a", agent, "-y", *flags], cwd, env)
-                folder = _host_folder(paths, global_scope, cwd, env)
-                for name in selected:
-                    verify_package(folder / name, env, cwd)
-                assert {p.name for p in folder.iterdir() if (p / "SKILL.md").exists()} == set(selected)
+                _smoke_host_case(node, cli, paths, agent, global_scope, copy, temp)
         print(f"PASS: {agent} project/global symlink/copy package installation", flush=True)
     return len(AGENTS) * 4
 
