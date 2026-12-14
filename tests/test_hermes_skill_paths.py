@@ -83,10 +83,12 @@ def test_direct_root_path_install(host, name):
 def test_default_tap_misses_root_and_empty_path_discovers(host):
     source, hub, cli = host
     manager = hub.TapsManager()
+    # Hermes 1.0 renamed TapsManager.load() to list_taps(); the stored taps are unchanged.
+    taps = getattr(manager, "list_taps", None) or manager.load
     assert manager.add("cnkang/skills")
-    assert manager.load() == [{"repo": "cnkang/skills", "path": "skills/"}]
+    assert taps() == [{"repo": "cnkang/skills", "path": "skills/"}]
     assert source._list_skills_in_repo("cnkang/skills", "skills/") == []
     manager.save([{"repo": "cnkang/skills", "path": ""}])
-    assert manager.load()[0]["path"] == ""
+    assert taps()[0]["path"] == ""
     found = source._list_skills_in_repo("cnkang/skills", "")
     assert "qdrant-memory" in {item.name for item in found}
