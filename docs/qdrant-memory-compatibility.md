@@ -34,7 +34,10 @@ Ubuntu/macOS/Windows job runs Hub fixtures and disposable runtime E2E against th
 published PyPI Runtime 0.7.3 package and Hermes pinned to
 `4787e4d56fc8d9265d4c7d3c0fe5accee86b4078`. The test reconstructs the host plugin
 root from installed wheel files, so this lane validates the public artifact rather
-than a Runtime source checkout. Ordinary package jobs leave these environment-driven
+than a Runtime source checkout. On 2026-12-14 the same six tests also passed
+locally (macOS arm64, Python 3.14) against Hermes `v1.0.3`
+(`0d1146454c1f98757ec420f14ab480c29dc8367e`); CI does not yet pin that release.
+Ordinary package jobs leave these environment-driven
 tests disabled. Dedicated acceptance jobs reject any skip, failure, error or
 insufficient test count and retain JUnit reports for 14 days. `Required checks`
 fails if any package, distribution, contract, Hermes E2E or Pi host job fails or is skipped.
