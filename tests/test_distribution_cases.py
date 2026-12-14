@@ -26,3 +26,10 @@ def test_isolated_git_global_config_is_an_absolute_empty_file(tmp_path, monkeypa
     assert config.is_absolute()
     assert config.is_file()
     assert config.read_bytes() == b""
+
+
+def test_isolated_git_excludes_system_config_and_host_tokens(tmp_path, monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "must-not-forward")
+    env = isolated_env(tmp_path / "home")
+    assert env["GIT_CONFIG_NOSYSTEM"] == "1"
+    assert "GITHUB_TOKEN" not in env
