@@ -44,7 +44,7 @@ def isolated_env(home: Path) -> dict[str, str]:
     home.mkdir(parents=True, exist_ok=True)
     # An absolute empty file, not os.devnull: skills 1.11.0 resolves a relative
     # GIT_CONFIG_GLOBAL against its cwd, turning Windows "nul" into "<cwd>\\nul".
-    empty_git_config = home / "empty.gitconfig"
+    empty_git_config = (home / "empty.gitconfig").resolve()
     empty_git_config.touch()
     env.update({"HOME": str(home), "USERPROFILE": str(home), "XDG_CONFIG_HOME": str(home / ".config"), "XDG_STATE_HOME": str(home / ".local/state"), "APPDATA": str(home / "AppData/Roaming"), "LOCALAPPDATA": str(home / "AppData/Local"), "GIT_CONFIG_GLOBAL": str(empty_git_config), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0", "DO_NOT_TRACK": "1", "DISABLE_TELEMETRY": "1", "CI": "1", "NO_COLOR": "1", "PYTHONDONTWRITEBYTECODE": "1"})
     return env

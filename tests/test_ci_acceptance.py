@@ -226,8 +226,9 @@ def test_opencode_connection_requires_one_named_connected_server():
     )
     for stdout in historical:
         assert _legacy_opencode_accepts(stdout), stdout
+        result = _opencode_result(stdout)
         with pytest.raises(AssertionError):
-            _assert_opencode_connection(_opencode_result(stdout))
+            _assert_opencode_connection(result)
     for invalid in (
         _opencode_result(_opencode(target), returncode=1),
         # OpenCode reports a disconnected server as "disabled".
@@ -237,6 +238,12 @@ def test_opencode_connection_requires_one_named_connected_server():
     ):
         with pytest.raises(AssertionError):
             _assert_opencode_connection(invalid)
+
+
+def _assert_pi_stdout(stdout):
+    from test_local_agent_mcp import _assert_pi_inventory, _inventory_json
+
+    _assert_pi_inventory(_inventory_json(stdout))
 
 
 def test_pi_inventory_rejects_false_positives():
@@ -268,10 +275,10 @@ def test_pi_inventory_rejects_false_positives():
     for stdout in historical:
         assert _legacy_pi_accepts(stdout), stdout
         with pytest.raises(AssertionError):
-            _assert_pi_inventory(_inventory_json(stdout))
+            _assert_pi_stdout(stdout)
     for stdout in ("", "[]", '{"servers": [', _pi(), json.dumps({"servers": [server]})):
         with pytest.raises(AssertionError):
-            _assert_pi_inventory(_inventory_json(stdout))
+            _assert_pi_stdout(stdout)
 
 
 def test_codex_inventory_requires_the_exact_named_tools():

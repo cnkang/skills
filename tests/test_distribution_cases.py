@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from test_distribution import selection_cases
+from test_distribution import isolated_env, selection_cases
 from validate_skills import LEGACY_SKILLS, QDRANT_SKILLS, SKILLS
 
 
@@ -17,3 +17,12 @@ def test_selection_coverage():
     assert SKILLS in cases
     for size in range(1, len(LEGACY_SKILLS) + 1):
         assert all(case in cases for case in itertools.combinations(LEGACY_SKILLS, size))
+
+
+def test_isolated_git_global_config_is_an_absolute_empty_file(tmp_path, monkeypatch):
+    """A relative value such as Windows "nul" is re-resolved against the CLI's cwd."""
+    monkeypatch.chdir(tmp_path)
+    config = Path(isolated_env(Path("home"))["GIT_CONFIG_GLOBAL"])
+    assert config.is_absolute()
+    assert config.is_file()
+    assert config.read_bytes() == b""
