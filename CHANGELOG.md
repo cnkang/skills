@@ -26,7 +26,8 @@
   0.2.x (including `0.2.2-rc.5`) and earlier 0.3.0 prereleases are not
   supported; check `dsh --version` first and stop on another version. Point
   the DSH preview links at the current MCP guide and validation report
-  instead of the older PR #81 snapshot.
+  instead of the older PR #81 snapshot, and link the Native adapter's own
+  configuration and rollback section.
 - Flag the missing Native entry in published DSH Bundle `0.2.0-rc.6`.
   Direct authorized new explicit MCP setups to the Python/uvx overlay
   without changing existing profiles or pins.
