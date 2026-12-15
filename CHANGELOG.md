@@ -4,6 +4,10 @@
 
 ### qdrant-memory 0.4.9
 
+- Restore the protected Owner policy argument in the Runtime 0.7.3 policy
+  upgrade workflow. An enrolled destination needs the same `--policy` file
+  for `upgrade plan`, `plan --replace`, `apply` and `resume`; Runtime refuses
+  it otherwise. A private, unenrolled destination omits `--policy`.
 - Add memory judgment guidance under progressive disclosure: `memory-policy.md`
   (recommended category vocabulary, admission policy, trust and freshness),
   `search-policy.md` (when to search, query construction, multilingual queries,
