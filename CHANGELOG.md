@@ -22,6 +22,11 @@
 - Rewrite the Skill description around the situations that need memory: continuing
   earlier work, applying a past decision or preference, repeating a known problem,
   following an established procedure, or recording a verified lesson.
+- Support only DSH `0.3.0-rc.2`, the latest published 0.3.0 prerelease. DSH
+  0.2.x (including `0.2.2-rc.5`) and earlier 0.3.0 prereleases are not
+  supported; check `dsh --version` first and stop on another version. Point
+  the DSH preview links at the current MCP guide and validation report
+  instead of the older PR #81 snapshot.
 - Flag the missing Native entry in published DSH Bundle `0.2.0-rc.6`.
   Direct authorized new explicit MCP setups to the Python/uvx overlay
   without changing existing profiles or pins.
