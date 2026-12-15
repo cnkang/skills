@@ -68,6 +68,13 @@ def test_dsh_public_prerelease_and_acceptance_are_separate():
     assert "unpublished candidates" not in text
     assert "real-model" in text
     assert "protected Cloud" in text
+    for page in (skill, text):
+        normalized = " ".join(page.split())
+        assert "DSH `0.3.0-rc.2`" in normalized
+        assert "0.2.x" in normalized
+    assert "dsh --version" in text
+    # Older snapshots document hosts that are no longer supported.
+    assert "8e4931465acd3ec2d5a8e09284847d4276ebaf74" not in text
     assert "Desktop GUI acceptance remains unverified" in text
     assert "source candidate is not a published" not in text
     assert "currently published Bundle remains 0.1.6" not in text
