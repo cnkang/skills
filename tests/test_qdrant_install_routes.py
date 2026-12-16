@@ -70,7 +70,7 @@ def test_dsh_public_prerelease_and_acceptance_are_separate():
     assert "protected Cloud" in text
     for page in (skill, text):
         normalized = " ".join(page.split())
-        assert "DSH `0.3.0-rc.2`" in normalized
+        assert "DSH `0.3.0-rc.3` only" in normalized
         assert "0.2.x" in normalized
     assert "dsh --version" in text
     # Older snapshots document hosts that are no longer supported.
