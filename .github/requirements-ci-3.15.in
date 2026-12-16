@@ -3,4 +3,4 @@
 pytest==9.0.3
 PyYAML==6.0.4
 requests==2.34.2
-colorama==0.4.6
+colorama==0.4.6 ; sys_platform == 'win32'
