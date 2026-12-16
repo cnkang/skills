@@ -495,6 +495,10 @@ def test_standalone_acceptance_has_no_hermes_checkout_and_rejects_skips():
     assert "macos-latest" in mac_job["name"]
     assert "matrix." not in str(mac_job)
     assert "mcp>=2,<3" in str(mac_job)
+    assert any(
+        "requirements-standalone-mcp2-ci.txt" in step.get("run", "")
+        for step in mac_job["steps"]
+    )
     assert "scope" in mac_job["needs"]
     assert "needs.scope.outputs.native" in mac_job["if"]
     checkouts = [
