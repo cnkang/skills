@@ -22,6 +22,12 @@
   tools and require evidence before saving engineering lessons.
 - Keep Runtime 0.7.3 and Python MCP 0.3.7. No profile migration is required.
   Validate installation routes in disposable profiles before rollout.
+- Record the MCP Python SDK compatibility split: published Runtime 0.7.3 and
+  MCP 0.3.7 keep SDK 1.x/2.x support; the unpublished next Runtime line
+  (0.8.0) requires SDK 2.x and keeps legacy MCP protocol clients through SDK
+  2.x negotiation. Embedded SDK 1.x users should upgrade or isolate the server
+  environment. Do not present an unpublished Runtime or MCP version as a PyPI
+  install option.
 
 ## skills-20261128.1 — 2026-11-28 (UTC)
 

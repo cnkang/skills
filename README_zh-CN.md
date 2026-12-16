@@ -145,7 +145,9 @@ launcher 固定版本。交接验证不等于原生系统已接管；导出内�
 旧版兼容基线保留在[兼容性指南](docs/qdrant-memory-compatibility.md)。
 升级 Runtime 不会改变 Hermes 默认配置。支持 MCP Python SDK 1.x 和 2.x，
 四个 scoped 工具及 stdio 配置保持一致。
-安装器会验证运行时兼容的服务端适配器。
+安装器会验证运行时兼容的服务端适配器。尚未发布的下一版 Runtime 仅要求
+MCP Python SDK 2.x，同时保留旧 MCP 协议客户端兼容；请勿从 PyPI 安装未发布的
+Runtime 或 MCP 版本。
 以下命令固定安装精确的 PyPI 版本：
 
 直接使用 `venv` 和 `pip` 不会执行自带安装器的 ACL 检查。
