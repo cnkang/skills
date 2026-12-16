@@ -12,7 +12,12 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from check_required_checks import ALWAYS_REQUIRED, evaluate, main  # noqa: E402
+from check_required_checks import (  # noqa: E402
+    ALWAYS_REQUIRED,
+    POLICY_NATIVE_JOBS,
+    evaluate,
+    main,
+)
 
 WORKFLOWS = ROOT / ".github/workflows"
 
@@ -28,6 +33,9 @@ def _workflow(name):
 def _needs(**overrides):
     """Build a complete needs payload with the policy default for each job."""
     payload = {job: {"result": "success", "outputs": {}} for job in ALWAYS_REQUIRED}
+    payload.update(
+        {job: {"result": "success", "outputs": {}} for job in POLICY_NATIVE_JOBS}
+    )
     payload.update(
         {
             "sonarcloud": {"result": "success", "outputs": {}},
@@ -90,14 +98,21 @@ def test_dependency_review_is_required_for_pull_requests_only():
     """Every pull request must evaluate dependency changes."""
     problems = _gate(_needs(**{"dependency-review": {"result": "skipped"}}))
     assert any("dependency-review=skipped" in problem for problem in problems)
-    assert _gate(_needs(**{"dependency-review": {"result": "skipped"}}), event="push") == []
+    assert (
+        _gate(_needs(**{"dependency-review": {"result": "skipped"}}), event="push")
+        == []
+    )
 
 
 def test_gate_step_executes_the_committed_script():
     """The workflow must delegate to the reviewed script, not inline logic."""
     gate = _workflow("validate.yml")["jobs"]["required-checks"]
     assert gate["if"] == "always()"
-    run = next(step for step in gate["steps"] if step.get("run") == "python3 scripts/check_required_checks.py")
+    run = next(
+        step
+        for step in gate["steps"]
+        if step.get("run") == "python3 scripts/check_required_checks.py"
+    )
     assert "NEEDS" in run["env"]
 
     result = subprocess.run(
@@ -141,7 +156,9 @@ def test_main_reads_the_environment(monkeypatch, capsys):
     assert main() == 0
     assert "All required jobs succeeded" in capsys.readouterr().out
 
-    monkeypatch.setenv("NEEDS", json.dumps(_needs(**{"qdrant-e2e": {"result": "cancelled"}})))
+    monkeypatch.setenv(
+        "NEEDS", json.dumps(_needs(**{"qdrant-e2e": {"result": "cancelled"}}))
+    )
     assert main() == 1
     assert "::error::qdrant-e2e=cancelled" in capsys.readouterr().out
 
@@ -157,7 +174,9 @@ def test_gate_can_read_job_metadata_for_diagnosis():
     gate = _workflow("validate.yml")["jobs"]["required-checks"]
     assert gate["permissions"]["actions"] == "read"
     diagnostic = next(
-        step for step in gate["steps"] if step.get("name") == "Record why each job ended the way it did"
+        step
+        for step in gate["steps"]
+        if step.get("name") == "Record why each job ended the way it did"
     )
     assert diagnostic["if"] == "failure()"
     assert "runner_name" in diagnostic["run"]
@@ -166,7 +185,10 @@ def test_gate_can_read_job_metadata_for_diagnosis():
 def test_sonarcloud_skips_forks_and_dependabot_only():
     """SonarCloud runs on trusted trees and skips fork and bot pull requests."""
     condition = _workflow("validate.yml")["jobs"]["sonarcloud"]["if"]
-    assert "github.event.pull_request.head.repo.full_name == github.repository" in condition
+    assert (
+        "github.event.pull_request.head.repo.full_name == github.repository"
+        in condition
+    )
     assert "github.event.pull_request.user.login == 'dependabot[bot]'" in condition
     assert "github.actor" not in condition
 
@@ -193,7 +215,9 @@ def test_credential_free_jobs_hold_no_secret(job):
     assert "SONAR_TOKEN" not in document
 
 
-@pytest.mark.parametrize("job", ["workflow-security", "secret-scan", "dependency-review"])
+@pytest.mark.parametrize(
+    "job", ["workflow-security", "secret-scan", "dependency-review"]
+)
 def test_new_jobs_bound_their_runtime(job):
     """Every new job needs an explicit timeout."""
     assert _workflow("validate.yml")["jobs"][job]["timeout-minutes"] <= 15
@@ -217,7 +241,9 @@ def test_security_tools_are_pinned():
         for step in review_job["steps"]
         if step.get("uses", "").startswith("actions/dependency-review-action@")
     )
-    assert re.fullmatch(r"actions/dependency-review-action@[0-9a-fA-F]{40}", dependency_review)
+    assert re.fullmatch(
+        r"actions/dependency-review-action@[0-9a-fA-F]{40}", dependency_review
+    )
 
     review = json.dumps(review_job)
     assert "160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b" in review
@@ -234,7 +260,11 @@ def test_security_tools_are_pinned():
 def test_secret_scan_covers_every_merge_shape():
     """A merge commit must be scanned against its first parent, not skipped."""
     job = _workflow("validate.yml")["jobs"]["secret-scan"]
-    step = next(item for item in job["steps"] if item.get("name") == "Scan the commits introduced by this event")
+    step = next(
+        item
+        for item in job["steps"]
+        if item.get("name") == "Scan the commits introduced by this event"
+    )
     assert "--diff-merges=first-parent" in step["run"]
     assert "--diff-merges=remerge" not in step["run"]
 
@@ -250,13 +280,41 @@ def test_scorecard_runs_only_on_trusted_events():
 def test_codeowners_covers_the_privileged_paths():
     """Workflow, installer and lock changes must request the maintainer."""
     entries = (ROOT / ".github/CODEOWNERS").read_text(encoding="utf-8")
-    for path in (".github/workflows/", "scripts/", "qdrant-memory/scripts/", ".github/requirements-"):
+    for path in (
+        ".github/workflows/",
+        "scripts/",
+        "qdrant-memory/scripts/",
+        ".github/requirements-",
+    ):
         assert path in entries, path
     assert "@cnkang" in entries
 
 
 def test_dependabot_waits_before_adopting_releases():
     """A fresh release must not enter the build immediately."""
-    config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
+    config = yaml.safe_load(
+        (ROOT / ".github/dependabot.yml").read_text(encoding="utf-8")
+    )
     for update in config["updates"]:
         assert update["cooldown"]["default-days"] == 7
+
+
+@pytest.mark.parametrize("job", POLICY_NATIVE_JOBS)
+def test_policy_native_job_skip_is_allowed_but_failures_reject(job):
+    """Policy-skipped native jobs pass; executed failures never do."""
+    assert _gate(_needs(**{job: {"result": "skipped"}})) == []
+    for result in ("failure", "cancelled", "timed_out"):
+        problems = _gate(_needs(**{job: {"result": result}}))
+        assert any(f"{job}={result}" in problem for problem in problems)
+    needs = _needs()
+    del needs[job]
+    assert any(f"{job}=missing" in problem for problem in _gate(needs))
+
+
+def test_scope_failure_rejects_policy_skipped_native_jobs():
+    """A failed scope job cannot be masked by policy-skipped native jobs."""
+    needs = _needs(**{"scope": {"result": "failure"}})
+    for job in POLICY_NATIVE_JOBS:
+        needs[job] = {"result": "skipped"}
+    problems = _gate(needs)
+    assert any("scope=failure" in problem for problem in problems)

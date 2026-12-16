@@ -14,6 +14,7 @@ import os
 
 # Jobs that must run and succeed for every event.
 ALWAYS_REQUIRED = (
+    "scope",
     "packages",
     "distribution",
     "qdrant-contract",
@@ -23,6 +24,18 @@ ALWAYS_REQUIRED = (
     "qdrant-standalone",
     "workflow-security",
     "secret-scan",
+)
+
+# Separate native jobs are policy-controlled by the trusted scope job. They
+# may be skipped on a non-native pull request, but any executed failure,
+# cancellation or timeout must fail the aggregate required check.
+POLICY_NATIVE_JOBS = (
+    "packages-macos",
+    "qdrant-e2e-macos",
+    "qdrant-current-runtime-e2e-macos",
+    "pi-host-macos",
+    "distribution-macos",
+    "qdrant-standalone-macos",
 )
 
 
@@ -35,7 +48,9 @@ def _result(needs: dict, job: str) -> str:
     return result if isinstance(result, str) and result else "missing"
 
 
-def evaluate(needs: dict, *, event_name: str, fork_pr: bool, dependabot: bool) -> list[str]:
+def evaluate(
+    needs: dict, *, event_name: str, fork_pr: bool, dependabot: bool
+) -> list[str]:
     """Return every policy violation for one completed workflow run."""
     problems: list[str] = []
 
@@ -44,13 +59,20 @@ def evaluate(needs: dict, *, event_name: str, fork_pr: bool, dependabot: bool) -
         if result != "success":
             problems.append(f"{job}={result} must succeed")
 
+    for job in POLICY_NATIVE_JOBS:
+        result = _result(needs, job)
+        if result not in {"success", "skipped"}:
+            problems.append(f"{job}={result} must succeed or be policy-skipped")
+
     # SonarCloud needs a maintainer token. Fork and Dependabot pull requests
     # never receive repository secrets, so the job must be skipped there and a
     # successful analysis in those contexts would mean the token was exposed.
     sonar = _result(needs, "sonarcloud")
     if fork_pr or dependabot:
         if sonar != "skipped":
-            problems.append(f"sonarcloud={sonar} must be skipped for untrusted pull requests")
+            problems.append(
+                f"sonarcloud={sonar} must be skipped for untrusted pull requests"
+            )
     elif sonar != "success":
         problems.append(f"sonarcloud={sonar} must succeed on trusted trees")
 

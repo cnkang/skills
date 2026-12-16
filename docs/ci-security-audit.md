@@ -20,7 +20,7 @@ Audit date: 2026-11-05. Scope: every workflow, the Dependabot configuration, the
 
 | Workflow | Trigger | Credential | Trust level |
 | --- | --- | --- | --- |
-| `validate.yml` | push `main`/`codex/**`, PR, dispatch | `SONAR_TOKEN` in one job only | Tier 1 plus Tier 2 |
+| `validate.yml` | push `main`, PR, dispatch | `SONAR_TOKEN` in one job only | Tier 1 plus Tier 2 |
 | `workbuddy-preview.yml` | push, PR, dispatch | none | Tier 2 |
 | `workbuddy-release.yml` | tag, dispatch | `contents: write` in the attach job | Tier 4 |
 | `scorecard.yml` | push `main`, weekly, dispatch | OIDC, read-only token | Tier 3 |
@@ -157,8 +157,12 @@ jobs run for full/main qualification). Linux and Windows remain unchanged for re
 Python package jobs now target Python 3.10 and 3.15 (with a new hash-locked
 `.github/requirements-ci-3.15.txt`).
 
-The `Required checks` aggregate still requires every non-sonar/secret job to
-report `success`; a skipped or failed required job stays a failure. The
+The `Required checks` aggregate still requires every generic job to report
+`success` and depends on `scope`, so a failed or missing scope result fails the
+aggregate. Its `needs` also lists the separate macOS native jobs; those may
+pass as `success` or policy-controlled `skipped` only when `scope` succeeded,
+while any executed failure, cancellation, timeout or missing result fails the
+aggregate. The
 trusted base script prevents a PR from editing the classifier and skipping
 native checks in the same change; classifier/workflow edits themselves are
 classified native-sensitive and run the native subset on the first change.
