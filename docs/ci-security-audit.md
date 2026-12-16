@@ -141,3 +141,29 @@ fails, so an empty runner with zero steps is visible without reading the API.
 - OSV-Scanner and Dependency Review overlap on purpose only for the hash locks.
   Indexing those locks would not make Dependency Review check unchanged
   dependencies, so the OSV step stays.
+
+## Linux-first platform qualification update (2026-12-16)
+
+`validate.yml` now starts a Linux `scope` job and evaluates
+`.github/scripts/ci_platform_scope.py` from the trusted pull-request base
+commit. It fails closed when the changed-file set cannot be computed. Native
+macOS jobs (`packages`, `qdrant-e2e`, `qdrant-current-runtime-e2e`,
+`pi-host`, `distribution`, `qdrant-standalone`) have job-level conditions:
+ordinary/documentation changes skip them, native-sensitive changes run a
+representative subset, and `workflow_dispatch` with
+`full_native_qualification=true` or `main` pushes run the full generic matrix
+plus representative native jobs (legacy E2E, Pi host and distribution native
+jobs run for full/main qualification). Linux and Windows remain unchanged for required coverage; generic
+Python package jobs now target Python 3.10 and 3.15 (with a new hash-locked
+`.github/requirements-ci-3.15.txt`).
+
+The `Required checks` aggregate still requires every non-sonar/secret job to
+report `success`; a skipped or failed required job stays a failure. The
+trusted base script prevents a PR from editing the classifier and skipping
+native checks in the same change; classifier/workflow edits themselves are
+classified native-sensitive and run the native subset on the first change.
+The 30-day sample in the Runtime qualification report shows macOS queue
+medians of ~17 minutes and p95 up to ~39 minutes even when execution is short;
+keeping these native tests conditional on actual platform-relevant changes
+addresses that queue starvation without removing the native ACL/installer
+contracts.
