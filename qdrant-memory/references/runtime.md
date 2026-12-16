@@ -16,9 +16,10 @@ Do not upgrade the Hermes host for it or install unpublished versions from PyPI.
 
 The Runtime installer needs Python 3.11+. Python 3.15 installer qualification
 does not cover Hermes Native, local ONNX embeddings or free-threaded 3.15t.
-Review the [HTTPX advisory](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
-if the environment resolves `httpx==0.29.0`. Use only trusted endpoints.
-A Skill update does not patch Runtime dependencies.
+The Runtime can resolve [affected HTTPX versions](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+through 0.29.0. Check the [release decision](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)
+before rollout. A Skill update does not patch Runtime dependencies.
+Use only trusted endpoints; that precaution does not clear the advisory.
 
 Older CPU profiles may use FastEmbed 0.9.0. Runtime 0.5.5 and later use the
 0.9.1 pipeline with a different fingerprint. Keep the old environment, cache and

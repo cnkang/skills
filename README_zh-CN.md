@@ -145,9 +145,10 @@ SDK 1.x 和 2.x。尚未发布的 Runtime 候选版保留这条独立运行路�
 现代 stdio 入口要求在专用环境中使用 SDK 2.x 和 HTTPX2；请勿为此升级 Hermes
 依赖。SDK 主版本不是 MCP 协议版本，详见[兼容性指南](docs/qdrant-memory-compatibility.md)。
 
-本 skill 不会修复使用 `httpx==0.29.0` 的 Runtime 环境所受的
-[HTTPX 安全问题](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)。
-仅连接可信端点。请勿从 PyPI 安装未发布的候选版。
+**快照暂缓发布。** 可选安装器选用的 Runtime 依赖
+[受影响的 HTTPX 版本](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+（包括 0.29.0 及更早版本）。详见[发布决策](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)。
+单独安装 skill 不会安装或修补 Runtime。请勿从 PyPI 安装未发布的候选版。
 以下命令固定安装精确的 PyPI 版本：
 
 直接使用 `venv` 和 `pip` 不会执行自带安装器的 ACL 检查。
