@@ -3,7 +3,7 @@ name: WorkBuddy preview
 on:
   pull_request:
   push:
-    branches: ['codex/**']
+    branches: [main]
   workflow_dispatch:
     inputs:
       skill:

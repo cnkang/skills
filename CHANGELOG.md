@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Add a Python 3.15 hash-locked CI package leg and Linux-first native
+  qualification policy: macOS jobs skip on ordinary/documentation changes,
+  native-sensitive changes run a representative native subset, and `main` /
+  manual full qualification retain the full generic Linux/Windows matrix plus
+  representative native jobs. Rewrite the generic package lock for Python 3.15
+  without adding a new Python 3.14 leg.
+- Document Python 3.15 installer qualification and upstream blockers in
+  [Python 3.15 notes](docs/python-315.md).
+
 ### qdrant-memory 0.4.10
 
 - Restore the protected Owner policy argument in the Runtime 0.7.3 policy

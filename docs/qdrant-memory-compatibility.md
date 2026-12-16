@@ -25,8 +25,10 @@ shared-scope/private-agent isolation. Installed local Codex/OpenCode/Pi acceptan
 | Disposable runtime E2E | `QDRANT_RUNTIME_E2E=1` with both source roots and `tests/test_qdrant_runtime_e2e.py` | Real Hermes discovery/provider and discovered CLI handler, actual embedded Qdrant/ledger, HTTP embedding transport and subprocess restarts. Deterministic localhost vectors. No semantic model judgment. |
 | Real host/model | Scenarios in `behavior-scenarios.md` | Explicit operator acceptance is needed. Static or install tests do not establish it. |
 
-CI retains Ubuntu/macOS/Windows and Python 3.10/3.14 package jobs and pinned/latest
-skills CLI jobs. The offline contract and legacy Hermes E2E lanes retain plugin
+CI retains Ubuntu/macOS/Windows package coverage and Python 3.10/3.15 generic
+package jobs, plus pinned/latest skills CLI jobs. macOS native jobs are
+risk-based on ordinary pull requests and retain the full matrix on `main` or
+manual full qualification; see [Python 3.15 qualification](python-315.md). The offline contract and legacy Hermes E2E lanes retain plugin
 release commit `c85d2bce788b117dddd854bb124971f7de8e564c` (Runtime 0.2.2) as a
 compatibility baseline. Offline contracts skip explicitly when no plugin checkout
 is supplied. A supplied but invalid checkout fails. A separate mandatory
