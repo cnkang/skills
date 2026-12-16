@@ -136,28 +136,28 @@ judgment and each skill's runtime dependencies.
 explicit edits, maintenance and Mem0 migration instructions. It supports Codex,
 OpenCode, Pi, Hermes and other agents that can call its CLI or MCP tools. Agents can share
 an authorized memory scope or keep private scopes. Install the skill and its
-runtime separately. The qdrant-memory 0.4.9 update adds memory judgment guidance:
-a recommended category vocabulary, an admission policy, proactive search and
-query rules, verified experience capture, and trust and freshness rules. It
-targets published Runtime 0.7.3 and documents its recovery checkpoint
-protections, the independent metadata-only MCP distribution 0.3.7, and the
-latest published DSH Bundle and launcher pins. Handoff verification does not
-establish native adoption.
+runtime separately. Skill 0.4.10 clarifies installation permissions, exact
+category filters, evidence for repository lessons and recovery of protected
+upgrade plans. It does not migrate profiles or change providers. The published
+DSH Bundle 0.2.0-rc.6 is incomplete; do not install it. For the separately
+authorized explicit MCP route, see [DSH setup](qdrant-memory/references/dsh.md).
+Handoff verification does not establish native adoption.
 Exports remain readable without the service or a subscription. A merge to
 `main` does not publish a Skills snapshot: choose a snapshot from the
 [release list](https://github.com/cnkang/skills/releases) only after it is
-published and its notes include qdrant-memory 0.4.9.
-The bundled Runtime installer selects Runtime 0.7.3 and installs its `mcp`
-extra. The Runtime CLI can serve stdio MCP directly; this does not install the
-separate `qdrant-memory-mcp` distribution, which is published at 0.3.7. Install
-an exact MCP distribution version only when that separate package is needed.
-Older compatibility baselines remain documented in the
-[compatibility guide](docs/qdrant-memory-compatibility.md). Upgrading the Runtime
-does not change Hermes defaults. It supports MCP Python SDK 1.x and 2.x. The four scoped tools and stdio
-configuration remain the same. The installer verifies the Runtime's compatible
-server adapter. The unpublished next Runtime line targets MCP Python SDK 2.x
-only while retaining legacy MCP protocol clients; do not install an unreleased
-Runtime or MCP version from PyPI.
+published and its notes include qdrant-memory 0.4.10.
+
+The bundled Runtime installer selects Runtime 0.7.3 and its `mcp` extra. This
+serves stdio MCP directly without the separate metadata-only distribution
+`qdrant-memory-mcp` 0.3.7. Both support MCP Python SDK 1.x and 2.x.
+The unpublished Runtime candidate retains that standalone path. Only its
+opt-in modern stdio entry point requires SDK 2.x and HTTPX2 in a dedicated
+environment. Do not upgrade Hermes dependencies for it. The SDK major is
+not the MCP wire protocol version. See the [compatibility guide](docs/qdrant-memory-compatibility.md).
+
+The Skill does not fix the [HTTPX advisory](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+affecting Runtime installations with `httpx==0.29.0`. Use only trusted endpoints.
+Do not install unpublished candidates from PyPI.
 The commands pin exact PyPI versions:
 
 Direct `venv` and `pip` setup does not run the bundled installer's ACL checks.

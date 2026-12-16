@@ -17,7 +17,8 @@
   upgrade workflow. An enrolled destination needs the same `--policy` file
   for `upgrade plan`, `plan --replace`, `apply` and `resume`; Runtime refuses
   it otherwise. A private, unenrolled destination omits `--policy`.
-- Support only DSH `0.3.0-rc.2`, the latest published 0.3.0 prerelease. DSH
+- Support only DSH `0.3.0-rc.2` for the explicit overlay. The newer npm
+  release `0.3.0-rc.3` is not qualified for this snapshot. DSH
   0.2.x (including `0.2.2-rc.5`) and earlier 0.3.0 prereleases are not
   supported; check `dsh --version` first and stop on another version. Point
   the DSH preview links at the current MCP guide and validation report
@@ -31,12 +32,12 @@
   tools and require evidence before saving engineering lessons.
 - Keep Runtime 0.7.3 and Python MCP 0.3.7. No profile migration is required.
   Validate installation routes in disposable profiles before rollout.
-- Record the MCP Python SDK compatibility split: published Runtime 0.7.3 and
-  MCP 0.3.7 keep SDK 1.x/2.x support; the unpublished next Runtime line
-  (0.8.0) requires SDK 2.x and keeps legacy MCP protocol clients through SDK
-  2.x negotiation. Embedded SDK 1.x users should upgrade or isolate the server
-  environment. Do not present an unpublished Runtime or MCP version as a PyPI
-  install option.
+- Clarify the Hermes installer notice and setup instructions. Installation
+  alone does not authorize a provider switch or a second MCP connection.
+- Published Runtime 0.7.3 and MCP 0.3.7 support MCP Python SDK 1.x/2.x.
+  The unpublished Runtime candidate keeps that path. Only its isolated modern
+  stdio entry point requires SDK 2.x and HTTPX2, not the Hermes Native host.
+  A Python SDK major does not define the negotiated MCP protocol version.
 
 ## skills-20261128.1 — 2026-11-28 (UTC)
 

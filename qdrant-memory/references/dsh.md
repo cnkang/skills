@@ -8,9 +8,10 @@
 to load. A local checkout or successful launcher preparation does not verify
 the npm artifact. Do not downgrade or change an existing profile as a workaround.
 
-**Supported DSH version: `0.3.0-rc.2` only**, the latest published 0.3.0
-prerelease. A newer DSH version is supported only after the MCP repository's
-real host contract tests pass on it. DSH 0.2.x (including `0.2.2-rc.5`) and
+**Supported DSH version: `0.3.0-rc.2` only**. The newer npm release
+`0.3.0-rc.3` is not a qualified target for this snapshot. New versions
+require passing real host contract tests in the MCP repository.
+DSH 0.2.x (including `0.2.2-rc.5`) and
 earlier 0.3.0 prereleases are not supported. Check `dsh --version` before any
 setup. On another version, do not set up or enable Qdrant Memory and do not
 work around the check: DSH rejects the staged Bundle ("is incompatible with

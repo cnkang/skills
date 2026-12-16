@@ -58,6 +58,8 @@ def test_disabled_plugin_asks_to_enable_or_use_mcp(installer, tmp_path, monkeypa
     assert "disabled" in advisory
     assert "hermes plugins enable" in advisory
     assert "MCP server" in advisory
+    assert "Keep the current provider unless the user authorizes a switch" in advisory
+    assert "only if the user chooses that interface" in advisory
 
 
 def test_inline_disabled_list_detected(installer, tmp_path, monkeypatch):
@@ -206,6 +208,8 @@ def test_inactive_plugin_asks_to_select_provider(installer, tmp_path, monkeypatc
     assert "not selected as its memory provider" in advisory
     assert "hermes memory setup" in advisory
     assert "MCP server" in advisory
+    assert "Keep the current provider unless the user authorizes a switch" in advisory
+    assert "only if the user chooses that interface" in advisory
 
 
 def test_memory_provider_scan_variations(installer):
