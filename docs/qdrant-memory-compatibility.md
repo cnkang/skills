@@ -27,8 +27,9 @@ shared-scope/private-agent isolation. Installed local Codex/OpenCode/Pi acceptan
 
 CI retains Ubuntu/macOS/Windows package coverage and Python 3.10/3.15 generic
 package jobs, plus pinned/latest skills CLI jobs. macOS native jobs are
-risk-based on ordinary pull requests and retain the full matrix on `main` or
-manual full qualification; see [Python 3.15 qualification](python-315.md). The offline contract and legacy Hermes E2E lanes retain plugin
+risk-based on ordinary pull requests: `native`-scoped jobs run a representative
+native subset on native-sensitive changes, while `full`-scoped jobs run on
+`main` or manual full qualification. See [Python 3.15 qualification](python-315.md). The offline contract and legacy Hermes E2E lanes retain plugin
 release commit `c85d2bce788b117dddd854bb124971f7de8e564c` (Runtime 0.2.2) as a
 compatibility baseline. Offline contracts skip explicitly when no plugin checkout
 is supplied. A supplied but invalid checkout fails. A separate mandatory

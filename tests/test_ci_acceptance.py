@@ -254,13 +254,20 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
     assert "--require-hashes" in probe_install["run"]
     assert "--no-deps" in probe_install["run"]
     assert set(jobs["required-checks"]["needs"]) == {
+        "scope",
         "packages",
+        "packages-macos",
         "distribution",
+        "distribution-macos",
         "qdrant-contract",
         "qdrant-e2e",
+        "qdrant-e2e-macos",
         "qdrant-current-runtime-e2e",
+        "qdrant-current-runtime-e2e-macos",
         "pi-host",
+        "pi-host-macos",
         "qdrant-standalone",
+        "qdrant-standalone-macos",
         "sonarcloud",
         "workflow-security",
         "secret-scan",
