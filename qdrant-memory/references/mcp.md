@@ -34,6 +34,18 @@ the absolute executable/profile paths using [agent setup](agent-setup.md).
 Verify a connected server and discovery of all four tools, then perform an
 authorized search. A saved settings entry alone does not verify a connection.
 
+## Python SDK and protocol compatibility
+
+Published Runtime 0.7.3 and MCP distribution 0.3.7 support MCP Python SDK 1.x
+and 2.x (`mcp>=1.30,<3`). The next unpublished Runtime line (targeting 0.8.0)
+requires Python SDK 2.x (`mcp>=2.3,<3`) and removes SDK 1.x runtime code.
+Legacy MCP protocol clients, including `2025-11-25` initialize handshakes, stay
+compatible through SDK 2.x negotiation; modern SDK 2.x clients remain supported.
+Developers embedding the Python SDK 1.x library should upgrade to SDK 2.x or run
+the server in an isolated MCP server environment. See
+[Runtime availability](runtime.md) for installation guidance. Do not describe or
+install an unpublished Runtime or MCP candidate as a PyPI release.
+
 Check `hermes plugins list` before you register this server. If the native plugin is installed for Hermes, ask the user to enable it when needed
 (`hermes plugins enable qdrant-memory`). Then run `hermes memory setup` and select
 qdrant-memory as the memory provider. After that, do not register this

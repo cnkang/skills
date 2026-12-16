@@ -155,7 +155,9 @@ Older compatibility baselines remain documented in the
 [compatibility guide](docs/qdrant-memory-compatibility.md). Upgrading the Runtime
 does not change Hermes defaults. It supports MCP Python SDK 1.x and 2.x. The four scoped tools and stdio
 configuration remain the same. The installer verifies the Runtime's compatible
-server adapter.
+server adapter. The unpublished next Runtime line targets MCP Python SDK 2.x
+only while retaining legacy MCP protocol clients; do not install an unreleased
+Runtime or MCP version from PyPI.
 The commands pin exact PyPI versions:
 
 Direct `venv` and `pip` setup does not run the bundled installer's ACL checks.
