@@ -4,7 +4,7 @@ description: Use when a task continues earlier work, depends on a past decision 
 license: MIT
 compatibility: Requires a configured Qdrant memory runtime and embedding service. Use scoped MCP tools or the qdrant-memory standalone CLI without Hermes. Existing Hermes tools and hermes qdrant-memory remain compatible. Install and configure the runtime separately.
 metadata:
-  version: "0.4.9"
+  version: "0.4.10"
 ---
 
 # Qdrant memory

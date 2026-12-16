@@ -2,12 +2,31 @@
 
 ## Unreleased
 
-### qdrant-memory 0.4.9
+### qdrant-memory 0.4.10
 
 - Restore the protected Owner policy argument in the Runtime 0.7.3 policy
   upgrade workflow. An enrolled destination needs the same `--policy` file
   for `upgrade plan`, `plan --replace`, `apply` and `resume`; Runtime refuses
   it otherwise. A private, unenrolled destination omits `--policy`.
+- Support only DSH `0.3.0-rc.2`, the latest published 0.3.0 prerelease. DSH
+  0.2.x (including `0.2.2-rc.5`) and earlier 0.3.0 prereleases are not
+  supported; check `dsh --version` first and stop on another version. Point
+  the DSH preview links at the current MCP guide and validation report
+  instead of the older PR #81 snapshot, and link the Native adapter's own
+  configuration and rollback section.
+- Flag the missing Native entry in published DSH Bundle `0.2.0-rc.6`.
+  Direct authorized new explicit MCP setups to the Python/uvx overlay
+  without changing existing profiles or pins.
+- Document how to verify a single MCP connection and the four expected
+  tools in host inventories. Keep automatic capture separate from explicit
+  tools and require evidence before saving engineering lessons.
+- Keep Runtime 0.7.3 and Python MCP 0.3.7. No profile migration is required.
+  Validate installation routes in disposable profiles before rollout.
+
+## skills-20261128.1 — 2026-11-28 (UTC)
+
+### qdrant-memory 0.4.9
+
 - Add memory judgment guidance under progressive disclosure: `memory-policy.md`
   (recommended category vocabulary, admission policy, trust and freshness),
   `search-policy.md` (when to search, query construction, multilingual queries,
@@ -22,15 +41,9 @@
 - Rewrite the Skill description around the situations that need memory: continuing
   earlier work, applying a past decision or preference, repeating a known problem,
   following an established procedure, or recording a verified lesson.
-- Support only DSH `0.3.0-rc.2`, the latest published 0.3.0 prerelease. DSH
-  0.2.x (including `0.2.2-rc.5`) and earlier 0.3.0 prereleases are not
-  supported; check `dsh --version` first and stop on another version. Point
-  the DSH preview links at the current MCP guide and validation report
-  instead of the older PR #81 snapshot, and link the Native adapter's own
-  configuration and rollback section.
-- Flag the missing Native entry in published DSH Bundle `0.2.0-rc.6`.
-  Direct authorized new explicit MCP setups to the Python/uvx overlay
-  without changing existing profiles or pins.
+- Correct the DSH distribution status. Bundle `0.2.0-rc.6` and launcher
+  `0.1.0-rc.15` are published on npm and select Runtime 0.7.3. Their
+  verification limits stay unchanged.
 - Align the tool contract text with the shipped schemas: `add` takes text,
   `update` and `delete` take an exact ID, the category filter is an exact match,
   the default search limit is eight records, and each argument is capped. Split
