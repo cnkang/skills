@@ -6,3 +6,6 @@ PyYAML==6.0.3
 requests==2.34.2
 rich==14.3.3
 ruamel.yaml==0.18.17
+
+# GHSA-5r6f-m46c-mphm: keep the SDK 2.x test transport on a fixed release.
+httpx2==2.18.1
