@@ -155,8 +155,10 @@ opt-in modern stdio entry point requires SDK 2.x and HTTPX2 in a dedicated
 environment. Do not upgrade Hermes dependencies for it. The SDK major is
 not the MCP wire protocol version. See the [compatibility guide](docs/qdrant-memory-compatibility.md).
 
-The Skill does not fix the [HTTPX advisory](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
-affecting Runtime installations with `httpx==0.29.0`. Use only trusted endpoints.
+**Snapshot on hold.** The optional installer resolves a Runtime that depends
+on [affected HTTPX versions](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+through 0.29.0. See the [release decision](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact).
+Installing this Skill alone does not install or patch the Runtime.
 Do not install unpublished candidates from PyPI.
 The commands pin exact PyPI versions:
 

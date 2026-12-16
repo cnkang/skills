@@ -31,7 +31,8 @@
   tools in host inventories. Keep automatic capture separate from explicit
   tools and require evidence before saving engineering lessons.
 - Keep Runtime 0.7.3 and Python MCP 0.3.7. No profile migration is required.
-  Validate installation routes in disposable profiles before rollout.
+  The [HTTPX release decision](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)
+  blocks this snapshot until its Runtime dependency clears the advisory.
 - Clarify the Hermes installer notice and setup instructions. Installation
   alone does not authorize a provider switch or a second MCP connection.
 - Published Runtime 0.7.3 and MCP 0.3.7 support MCP Python SDK 1.x/2.x.
