@@ -130,24 +130,24 @@ CI 同时检查固定基线和最新 CLI。真实 agent 授权与调用行为的
 [qdrant-memory](qdrant-memory/SKILL.md) 提供通用 agent 的记忆检索、显式编辑、
 维护和 Mem0 迁移流程，面向 Codex、OpenCode、Pi、Hermes 及其他能调用其 CLI
 或 MCP 工具的 agent。多个 agent 可以共享授权的记忆作用域，也可以保留私有
-作用域。skill 和运行时分别安装。qdrant-memory 0.4.9 更新增加记忆判断指南：
-推荐分类词汇、准入策略、主动检索与查询规则、已验证经验记录，以及可信度与
-时效规则。本次更新以已发布的 Runtime 0.7.3 为目标，并说明其恢复检查点保护、
-独立的 metadata-only MCP 分发包 0.3.7，以及最新已发布的 DSH Bundle 和
-launcher 固定版本。交接验证不等于原生系统已接管；导出内容无需服务或订阅即可
-读取。合并到 `main` 不会自动发布 Skills 快照：请从
+作用域。skill 和运行时分别安装。0.4.10 明确了安装授权边界、分类精确过滤、
+仓库经验的证据要求和受保护升级计划的恢复流程，不会迁移 profile 或切换提供方。
+已发布的 DSH Bundle 0.2.0-rc.6 缺少必要文件，请勿安装。单独授权的显式
+MCP 路径见 [DSH 设置](qdrant-memory/references/dsh.md)。
+交接验证不等于原生系统已接管；导出内容无需服务或订阅即可读取。
+合并到 `main` 不会自动发布 Skills 快照：请从
 [发布列表](https://github.com/cnkang/skills/releases)
-中选择已发布且说明中包含 qdrant-memory 0.4.9 的快照。
-自带的 Runtime 安装器选择 Runtime 0.7.3 并安装其 `mcp` extra。Runtime CLI
-可直接提供 stdio MCP 服务；该命令不会安装独立且可选的
-`qdrant-memory-mcp` 分发包，该包当前已发布 0.3.7。只有需要独立 MCP
-分发包时才安装其精确版本。
-旧版兼容基线保留在[兼容性指南](docs/qdrant-memory-compatibility.md)。
-升级 Runtime 不会改变 Hermes 默认配置。支持 MCP Python SDK 1.x 和 2.x，
-四个 scoped 工具及 stdio 配置保持一致。
-安装器会验证运行时兼容的服务端适配器。尚未发布的下一版 Runtime 仅要求
-MCP Python SDK 2.x，同时保留旧 MCP 协议客户端兼容；请勿从 PyPI 安装未发布的
-Runtime 或 MCP 版本。
+中选择已发布且说明中包含 qdrant-memory 0.4.10 的快照。
+
+自带安装器选择 Runtime 0.7.3 及其 `mcp` extra，可直接提供 stdio MCP 服务，
+无需另外安装仅含元数据的 `qdrant-memory-mcp` 0.3.7。两者均支持 MCP Python
+SDK 1.x 和 2.x。尚未发布的 Runtime 候选版保留这条独立运行路径。只有可选的
+现代 stdio 入口要求在专用环境中使用 SDK 2.x 和 HTTPX2；请勿为此升级 Hermes
+依赖。SDK 主版本不是 MCP 协议版本，详见[兼容性指南](docs/qdrant-memory-compatibility.md)。
+
+本 skill 不会修复使用 `httpx==0.29.0` 的 Runtime 环境所受的
+[HTTPX 安全问题](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)。
+仅连接可信端点。请勿从 PyPI 安装未发布的候选版。
 以下命令固定安装精确的 PyPI 版本：
 
 直接使用 `venv` 和 `pip` 不会执行自带安装器的 ACL 检查。

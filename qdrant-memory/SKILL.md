@@ -156,8 +156,8 @@ unchanged and stop before `hermes memory setup` or connecting to a collection.
 Do not request Qdrant credentials just to install the plugin. Ask separately
 before switching providers, connecting a destination or migrating data.
 
-For a new, empty destination, or after the user explicitly authorizes a
-provider switch, follow the Runtime installation guide. Enable the plugin with
+Follow the Runtime installation guide only after the user authorizes setup
+of a new, empty destination or a provider switch. Enable the plugin with
 `hermes plugins enable qdrant-memory`, then run the interactive
 `hermes memory setup` and select qdrant-memory only for the authorized target
 profile. If the plugin cannot be used for that profile, register this skill's

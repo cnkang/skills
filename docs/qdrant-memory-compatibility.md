@@ -93,10 +93,13 @@ Install the skill independently, then install/configure the shared backend using
 [runtime setup](../qdrant-memory/references/runtime.md). The additive standalone
 installation defaults to exact PyPI Runtime 0.7.3. MCP-focused
 agents may use the metadata-only distribution; both packages support MCP Python
-SDK 1.x and 2.x. The next unpublished Runtime line (targeting 0.8.0) will
-require MCP Python SDK 2.x (`mcp>=2.3,<3`) and remove SDK 1.x runtime code
-while keeping legacy MCP protocol clients compatible through SDK 2.x
-negotiation. Upgrade embedded SDK 1.x clients or isolate the server environment.
+SDK 1.x and 2.x. The [unpublished Runtime candidate](https://github.com/cnkang/hermes-plugin-qdrant-memory/pull/220)
+keeps the regular standalone MCP path on both SDK majors and preserves Hermes
+Native host dependencies. Only the opt-in `qdrant_memory.modern_mcp` entry
+point requires a dedicated virtual environment, isolated Python (`-I`),
+`mcp>=2.3,<3` and `httpx2>=2.18.1,<3`. The client negotiates the MCP wire
+protocol independently of the server's Python SDK version. Neither this
+Skill nor the published MCP package selects that candidate entry point.
 Do not install an unpublished Runtime or MCP candidate from PyPI. Development/candidate
 installs require an explicitly chosen full SHA and expected version; the
 downstream `qdrant-memory-mcp` candidate lane uses a reviewed Runtime source
