@@ -1,0 +1,5 @@
+# actionlint 1.7.12 predates this GitHub-hosted Apple Silicon label.
+# Keep every workflow check enabled; accept only this exact additional label.
+self-hosted-runner:
+  labels:
+    - xcode-27
