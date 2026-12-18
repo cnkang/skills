@@ -10,7 +10,7 @@
 | [repository-quality-gate-fixer](repository-quality-gate-fixer/SKILL.md) | 0.8.1 | 审核或修复仓库/PR 质量门禁。可选探测脚本需 Python 3.10+；实际验证使用项目自己的工具链。 |
 | [sonarcloud-link-inspector](sonarcloud-link-inspector/SKILL.md) | 1.1.1 | 只读查看 EU/US SonarCloud 链接。需要 Python 3.10+、requests、网络；私有数据需要环境变量中的授权 token。 |
 | [dev-jev](dev-jev/SKILL.md) | 0.2.1 | 使用可用 Jev 工具进行有界语义判断。提供方可选；缺失时继续主任务。遥测需 Python 3.10+，仅使用标准库。 |
-| [qdrant-memory](qdrant-memory/SKILL.md) | 0.4.10 | 面向各类 agent 的记忆工具/CLI，含记忆策略、分类体系、检索指南与已验证经验记录；另有维护、策略升级、Mem0 迁移及 Codex v1/v2 可移植流程。新安装默认使用 Runtime 0.7.3。通用导出保留跨 harness 的退出路径；原生采纳需由客户端验证。独立运行时和 MCP 无需 Hermes 即可工作。 |
+| [qdrant-memory](qdrant-memory/SKILL.md) | 0.4.10 | 面向各类 agent 的记忆工具/CLI，含记忆策略、分类体系、检索指南与已验证经验记录；另有维护、策略升级、Mem0 迁移及 Codex v1/v2 可移植流程。新安装默认使用 Runtime 0.8.0。通用导出保留跨 harness 的退出路径；原生采纳需由客户端验证。独立运行时和 MCP 无需 Hermes 即可工作。 |
 
 技能入口与包内说明默认使用英文。安装或加载 skill 不代表授权编辑、提交、推送或修改远端状态。多个 skills 可以按任务需要协作，不存在强制调用链。
 
@@ -132,23 +132,23 @@ CI 同时检查固定基线和最新 CLI。真实 agent 授权与调用行为的
 或 MCP 工具的 agent。多个 agent 可以共享授权的记忆作用域，也可以保留私有
 作用域。skill 和运行时分别安装。0.4.10 明确了安装授权边界、分类精确过滤、
 仓库经验的证据要求和受保护升级计划的恢复流程，不会迁移 profile 或切换提供方。
-已发布的 DSH Bundle 0.2.0-rc.6 缺少必要文件，请勿安装。单独授权的显式
+DSH Bundle rc.7 仅支持 DSH 0.3.0-rc.3，Bundle rc.6 缺少必要文件，请勿安装。单独授权的显式
 MCP 路径见 [DSH 设置](qdrant-memory/references/dsh.md)。
 交接验证不等于原生系统已接管；导出内容无需服务或订阅即可读取。
 合并到 `main` 不会自动发布 Skills 快照：请从
 [发布列表](https://github.com/cnkang/skills/releases)
 中选择已发布且说明中包含 qdrant-memory 0.4.10 的快照。
 
-自带安装器选择 Runtime 0.7.3 及其 `mcp` extra，可直接提供 stdio MCP 服务，
-无需另外安装仅含元数据的 `qdrant-memory-mcp` 0.3.7。两者均支持 MCP Python
-SDK 1.x 和 2.x。尚未发布的 Runtime 候选版保留这条独立运行路径。只有可选的
+自带安装器选择 Runtime 0.8.0 及其 `mcp` extra，可直接提供 stdio MCP 服务，
+无需另外安装仅含元数据的 `qdrant-memory-mcp` 0.4.0。两者均支持 MCP Python
+SDK 1.x 和 2.x。只有可选的
 现代 stdio 入口要求在专用环境中使用 SDK 2.x 和 HTTPX2；请勿为此升级 Hermes
 依赖。SDK 主版本不是 MCP 协议版本，详见[兼容性指南](docs/qdrant-memory-compatibility.md)。
 
 **快照暂缓发布。** 可选安装器选用的 Runtime 依赖
 [受影响的 HTTPX 版本](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
-（包括 0.29.0 及更早版本）。详见[发布决策](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)。
-单独安装 skill 不会安装或修补 Runtime。请勿从 PyPI 安装未发布的候选版。
+（包括 0.29.0 及更早版本）。详见[发布决策](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/144f3b716aa953c6a7c5e3bf0d5a1e47960bba56/docs/design/httpx-snyk-23352778-decision.md#release-impact)。
+Runtime 0.8.0 在 Qdrant REST 等受保护路径解压前拒绝压缩响应，但不修复 HTTPX 本身。本 Skill 的发布例外需独立批准；单独安装 Skill 不会安装 Runtime。请勿从 PyPI 安装未发布的候选版。
 以下命令固定安装精确的 PyPI 版本：
 
 直接使用 `venv` 和 `pip` 不会执行自带安装器的 ACL 检查。
@@ -160,11 +160,11 @@ npx skills@latest add cnkang/skills --skill qdrant-memory -a codex -g
 # 按需要选择其他支持的 agent ID，或多个 ID。
 python3 -m venv /private/path/qdrant-env
 /private/path/qdrant-env/bin/python -m pip install \
-  'hermes-plugin-qdrant-memory[mcp]==0.7.3'
+  'hermes-plugin-qdrant-memory[mcp]==0.8.0'
 ```
 
 后端保留原仓库及分发包名称，但独立 CLI 和 stdio MCP 不需要安装 Hermes。
-主要使用 MCP 的 agent 可运行上方已安装的 Runtime 0.7.3 命令，直接启动
+主要使用 MCP 的 agent 可运行上方已安装的 Runtime 0.8.0 命令，直接启动
 stdio MCP server。先配置并初始化 profile：
 
 ```bash

@@ -7,11 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       qdrant_runtime_probe_version:
-        description: Optional exact hash-locked Runtime compatibility probe; the required lane always uses 0.7.3
+        description: Optional exact hash-locked Runtime compatibility probe; the required lane always uses 0.8.0
         required: false
         default: 'none'
         type: choice
-        options: ['none', '0.6.0', '0.6.1', '0.6.2', '0.7.0', '0.7.1', '0.7.2', '0.7.3']
+        options: ['none', '0.6.0', '0.6.1', '0.6.2', '0.7.0', '0.7.1', '0.7.2', '0.7.3', '0.8.0']
       full_native_qualification:
         description: Run the complete native platform matrix on workflow_dispatch
         required: false
@@ -255,7 +255,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   qdrant-current-runtime-e2e:
-    name: Hermes Hub and disposable Qdrant E2E (Runtime 0.7.3, ${{ matrix.os }})
+    name: Hermes Hub and disposable Qdrant E2E (Runtime 0.8.0, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
@@ -268,8 +268,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          repository: cnkang/hermes-agent
-          ref: 4787e4d56fc8d9265d4c7d3c0fe5accee86b4078 # tested immutable host baseline
+          repository: NousResearch/hermes-agent
+          ref: 0d1146454c1f98757ec420f14ab480c29dc8367e # Hermes v1.0.3
           path: .runtime-host
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -283,11 +283,11 @@ jobs:
         shell: bash
         run: |
           python -m pip install --require-hashes --only-binary=:all: --no-deps \
-            -r ".github/runtime-wheel-locks/requirements-runtime-qdrant-memory-0.7.3.txt"
+            -r ".github/runtime-wheel-locks/requirements-runtime-qdrant-memory-0.8.0.txt"
           python -m pip check
       - name: Resolve installed Runtime plugin package
         env:
-          QDRANT_RUNTIME_VERSION: '0.7.3'
+          QDRANT_RUNTIME_VERSION: '0.8.0'
         shell: python
         run: |
           import importlib.metadata
@@ -324,7 +324,7 @@ jobs:
 
 
   qdrant-current-runtime-e2e-macos:
-    name: Hermes Hub and disposable Qdrant E2E (Runtime 0.7.3, macos-latest)
+    name: Hermes Hub and disposable Qdrant E2E (Runtime 0.8.0, macos-latest)
     needs: scope
     if: ${{ needs.scope.result == 'success' && (needs.scope.outputs.native == 'true' || needs.scope.outputs.full == 'true') }}
     runs-on: macos-latest
@@ -335,8 +335,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          repository: cnkang/hermes-agent
-          ref: 4787e4d56fc8d9265d4c7d3c0fe5accee86b4078 # tested immutable host baseline
+          repository: NousResearch/hermes-agent
+          ref: 0d1146454c1f98757ec420f14ab480c29dc8367e # Hermes v1.0.3
           path: .runtime-host
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -350,11 +350,11 @@ jobs:
         shell: bash
         run: |
           python -m pip install --require-hashes --only-binary=:all: --no-deps \
-            -r ".github/runtime-wheel-locks/requirements-runtime-qdrant-memory-0.7.3.txt"
+            -r ".github/runtime-wheel-locks/requirements-runtime-qdrant-memory-0.8.0.txt"
           python -m pip check
       - name: Resolve installed Runtime plugin package
         env:
-          QDRANT_RUNTIME_VERSION: '0.7.3'
+          QDRANT_RUNTIME_VERSION: '0.8.0'
         shell: python
         run: |
           import importlib.metadata
@@ -416,7 +416,7 @@ jobs:
         shell: bash
         run: |
           case "$QDRANT_RUNTIME_VERSION" in
-            0.6.0|0.6.1|0.6.2|0.7.0|0.7.1|0.7.2|0.7.3) ;;
+            0.6.0|0.6.1|0.6.2|0.7.0|0.7.1|0.7.2|0.7.3|0.8.0) ;;
             *) echo "::error::Unsupported Runtime probe; choose a version with a checked-in wheel hash lock"; exit 1 ;;
           esac
           python -m pip install --require-hashes --only-binary=:all: --no-deps \
@@ -602,7 +602,7 @@ jobs:
       - name: Install skill and verify the public Runtime default
         env:
           QDRANT_SKILL_INSTALL_E2E: '1'
-          QDRANT_SKILL_INSTALL_DEFAULT_VERSION: '0.7.3'
+          QDRANT_SKILL_INSTALL_DEFAULT_VERSION: '0.8.0'
           QDRANT_SKILL_MCP_REQUIREMENT: ${{ matrix.mcp.requirement }}
           QDRANT_SKILL_INSTALL_REVISION: c85d2bce788b117dddd854bb124971f7de8e564c
           QDRANT_STANDALONE_ROOT: ${{ github.workspace }}/.standalone-plugin
@@ -669,7 +669,7 @@ jobs:
       - name: Install skill and verify the public Runtime default
         env:
           QDRANT_SKILL_INSTALL_E2E: '1'
-          QDRANT_SKILL_INSTALL_DEFAULT_VERSION: '0.7.3'
+          QDRANT_SKILL_INSTALL_DEFAULT_VERSION: '0.8.0'
           QDRANT_SKILL_MCP_REQUIREMENT: mcp>=2,<3
           QDRANT_SKILL_INSTALL_REVISION: c85d2bce788b117dddd854bb124971f7de8e564c
           QDRANT_STANDALONE_ROOT: ${{ github.workspace }}/.standalone-plugin

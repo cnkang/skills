@@ -1,0 +1,2 @@
+hermes-plugin-qdrant-memory==0.8.0 \
+    --hash=sha256:fa6c37c07a83f7dfd1f83f590976f8cbe311bbe9215ff99db65b2f5fca89a15b
