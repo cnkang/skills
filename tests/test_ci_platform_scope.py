@@ -83,13 +83,19 @@ def test_validate_workflow_consults_the_trusted_scope_before_macos_jobs():
         "qdrant-standalone",
     ):
         generic = workflow["jobs"][job_name]
-        assert "macos-latest" not in generic["strategy"]["matrix"]["os"], job_name
+        assert not any(os.startswith("macos-") for os in generic["strategy"]["matrix"]["os"]), job_name
         assert "if" not in generic, job_name
         mac = workflow["jobs"][f"{job_name}-macos"]
         assert "scope" in mac.get("needs", []), job_name
         assert "needs.scope.outputs" in mac["if"], job_name
         assert "strategy" not in mac, job_name
         assert "macos-latest" in mac["name"], job_name
+        expected_runner = (
+            "xcode-27"
+            if job_name in {"qdrant-current-runtime-e2e", "qdrant-standalone"}
+            else "macos-26-intel"
+        )
+        assert mac["runs-on"] == expected_runner, job_name
         assert "matrix." not in str(mac), job_name
     scope_steps = workflow["jobs"]["scope"]["steps"]
     assert any("ci_platform_scope.py" in step.get("run", "") for step in scope_steps)

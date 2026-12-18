@@ -99,6 +99,7 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
     runtime_macos = jobs["qdrant-e2e-macos"]
     assert "strategy" not in runtime_macos
     assert "macos-latest" in runtime_macos["name"]
+    assert runtime_macos["runs-on"] == "macos-26-intel"
     assert "matrix." not in str(runtime_macos)
     assert "scope" in runtime_macos["needs"]
     assert "needs.scope.outputs.full" in runtime_macos["if"]
@@ -139,6 +140,7 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
     current_macos = jobs["qdrant-current-runtime-e2e-macos"]
     assert "strategy" not in current_macos
     assert "macos-latest" in current_macos["name"]
+    assert current_macos["runs-on"] == "xcode-27"
     assert "matrix." not in str(current_macos)
     assert "scope" in current_macos["needs"]
     assert "needs.scope.outputs.native" in current_macos["if"]
@@ -290,6 +292,7 @@ def test_pi_host_is_locked_required_and_rejects_skips():
     pi_macos = jobs["pi-host-macos"]
     assert "strategy" not in pi_macos
     assert "macos-latest" in pi_macos["name"]
+    assert pi_macos["runs-on"] == "macos-26-intel"
     assert "matrix." not in str(pi_macos)
     assert "scope" in pi_macos["needs"]
     assert "needs.scope.outputs.full" in pi_macos["if"]
@@ -502,6 +505,7 @@ def test_standalone_acceptance_has_no_hermes_checkout_and_rejects_skips():
     mac_job = jobs["qdrant-standalone-macos"]
     assert "strategy" not in mac_job
     assert "macos-latest" in mac_job["name"]
+    assert mac_job["runs-on"] == "xcode-27"
     assert "matrix." not in str(mac_job)
     assert "mcp>=2,<3" in str(mac_job)
     assert any(

@@ -26,6 +26,12 @@ Python 3.15 CI lock.
 - `validate.yml` replaces the generic Python 3.14 package matrix leg with
   Python 3.15 (keeping Python 3.10 for repository-wide compatibility) and adds
   the hash-locked 3.15 requirements snapshot.
+- Generic macOS packaging and Darwin ACL tests, the legacy Runtime, Pi host,
+  and distribution use `macos-26-intel`. Current Runtime/Hermes and standalone
+  MCP SDK 2.x use the Apple Silicon `xcode-27` image. The standalone binary lock
+  requires `cryptography==50.0.2`, which has no macOS Intel wheel. The existing
+  check names and qualification scope are unchanged; the actual runner label is
+  recorded in the job and its uploaded report name.
 - macOS jobs are policy-controlled by a trusted-base `scope` job and
   `.github/scripts/ci_platform_scope.py`:
   - ordinary/documentation changes do not schedule macOS runners;
