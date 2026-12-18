@@ -72,6 +72,8 @@ def test_dsh_public_prerelease_and_acceptance_are_separate():
         normalized = " ".join(page.split())
         assert "DSH `0.3.0-rc.3` only" in normalized
         assert "0.2.x" in normalized
+    assert "versioned npm package" in text
+    assert "The published DSH Bundle rc.7 supports" in skill
     assert "dsh --version" in text
     # Older snapshots document hosts that are no longer supported.
     assert "8e4931465acd3ec2d5a8e09284847d4276ebaf74" not in text

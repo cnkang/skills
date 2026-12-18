@@ -75,7 +75,7 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
         "qdrant_runtime_probe_version"
     ]
     assert runtime_version_input == {
-        "description": "Optional exact hash-locked Runtime compatibility probe; the required lane always uses 0.7.3",
+        "description": "Optional exact hash-locked Runtime compatibility probe; the required lane always uses 0.8.0",
         "required": False,
         "default": "none",
         "type": "choice",
@@ -88,6 +88,7 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
             "0.7.1",
             "0.7.2",
             "0.7.3",
+            "0.8.0",
         ],
     }
     runtime = jobs["qdrant-e2e"]
@@ -147,7 +148,7 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
         if "repository" in step.get("with", {})
     }
     assert current_refs == {
-        "cnkang/hermes-agent": "4787e4d56fc8d9265d4c7d3c0fe5accee86b4078"
+        "NousResearch/hermes-agent": "0d1146454c1f98757ec420f14ab480c29dc8367e"
     }
     assert any(
         "--require-hashes" in step.get("run", "")
@@ -162,7 +163,7 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
         for requirement in _active_lock_requirements(lock)
         if requirement.startswith("hermes-plugin-qdrant-memory")
     )
-    assert active_runtime_pins == ["hermes-plugin-qdrant-memory==0.7.3"]
+    assert active_runtime_pins == ["hermes-plugin-qdrant-memory==0.8.0"]
     expected_runtime_wheels = {
         "0.6.0": "484a3cdd45ee5ecff92b76be062046597a7fcf9e58ad9667a993a80b77ef6a15",
         "0.6.1": "5ad7835f454789c1bcb48d877a303ebb6f95e6084ab62d0ecaf50e4f44d26cc9",
@@ -171,6 +172,7 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
         "0.7.1": "0cbb7ed46dbe1eac191e51e076601c2744dc21dd108db03bf17e357b60aea75a",
         "0.7.2": "c0e5e82dc11eccff7f67ceaaa40caaa8df6396b14fbad7f55ceb116b6cf9efb9",
         "0.7.3": "ae41d7f7be6058f262e727e205914a81df4531a1a926226c79fd134a150e46ed",
+        "0.8.0": "fa6c37c07a83f7dfd1f83f590976f8cbe311bbe9215ff99db65b2f5fca89a15b",
     }
     for version, digest in expected_runtime_wheels.items():
         wheel_lock = (
@@ -183,14 +185,14 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
         )
         assert f"--hash=sha256:{digest}" in contents
     assert current["name"].startswith(
-        "Hermes Hub and disposable Qdrant E2E (Runtime 0.7.3,"
+        "Hermes Hub and disposable Qdrant E2E (Runtime 0.8.0,"
     )
     selected_runtime = next(
         step
         for step in current["steps"]
         if step.get("name") == "Install current hash-locked Runtime wheel"
     )
-    assert "requirements-runtime-qdrant-memory-0.7.3.txt" in selected_runtime["run"]
+    assert "requirements-runtime-qdrant-memory-0.8.0.txt" in selected_runtime["run"]
     assert "--require-hashes" in selected_runtime["run"]
     assert "--no-deps" in selected_runtime["run"]
     resolve_runtime = next(
@@ -246,7 +248,7 @@ def test_runtime_ci_is_required_pinned_and_opted_in():
         probe_install["env"]["QDRANT_RUNTIME_VERSION"]
         == "${{ inputs.qdrant_runtime_probe_version }}"
     )
-    assert "0.6.0|0.6.1|0.6.2|0.7.0|0.7.1|0.7.2|0.7.3" in probe_install["run"]
+    assert "0.6.0|0.6.1|0.6.2|0.7.0|0.7.1|0.7.2|0.7.3|0.8.0" in probe_install["run"]
     assert (
         "requirements-runtime-qdrant-memory-${QDRANT_RUNTIME_VERSION}.txt"
         in probe_install["run"]
@@ -524,7 +526,7 @@ def test_standalone_acceptance_has_no_hermes_checkout_and_rejects_skips():
         ROOT / "qdrant-memory/references/runtime.md"
     ).read_text(encoding="utf-8")
     for document in ("README.md", "README_zh-CN.md"):
-        assert "hermes-plugin-qdrant-memory[mcp]==0.7.3" in (ROOT / document).read_text(
+        assert "hermes-plugin-qdrant-memory[mcp]==0.8.0" in (ROOT / document).read_text(
             encoding="utf-8"
         )
     assert "hermes-plugin-qdrant-memory[mcp]==0.2.2" in (
@@ -558,7 +560,7 @@ def test_standalone_acceptance_has_no_hermes_checkout_and_rejects_skips():
     )
     assert "if" not in installer
     assert installer["env"]["QDRANT_SKILL_INSTALL_E2E"] == "1"
-    assert installer["env"]["QDRANT_SKILL_INSTALL_DEFAULT_VERSION"] == "0.7.3"
+    assert installer["env"]["QDRANT_SKILL_INSTALL_DEFAULT_VERSION"] == "0.8.0"
     assert (
         installer["env"]["QDRANT_SKILL_MCP_REQUIREMENT"]
         == "${{ matrix.mcp.requirement }}"

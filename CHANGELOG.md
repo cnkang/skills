@@ -17,28 +17,14 @@
   upgrade workflow. An enrolled destination needs the same `--policy` file
   for `upgrade plan`, `plan --replace`, `apply` and `resume`; Runtime refuses
   it otherwise. A private, unenrolled destination omits `--policy`.
-- Support only DSH `0.3.0-rc.2` for the explicit overlay. The newer npm
-  release `0.3.0-rc.3` is not qualified for this snapshot. DSH
-  0.2.x (including `0.2.2-rc.5`) and earlier 0.3.0 prereleases are not
-  supported; check `dsh --version` first and stop on another version. Point
-  the DSH preview links at the current MCP guide and validation report
-  instead of the older PR #81 snapshot, and link the Native adapter's own
-  configuration and rollback section.
-- Flag the missing Native entry in published DSH Bundle `0.2.0-rc.6`.
-  Direct authorized new explicit MCP setups to the Python/uvx overlay
-  without changing existing profiles or pins.
+- Identify the published DSH Bundle rc.7 (DSH 0.3.0-rc.3 only) and its separate Runtime 0.7.3/Launcher rc.15 pins. Do not install broken Bundle rc.6.
 - Document how to verify a single MCP connection and the four expected
   tools in host inventories. Keep automatic capture separate from explicit
   tools and require evidence before saving engineering lessons.
-- Keep Runtime 0.7.3 and Python MCP 0.3.7. No profile migration is required.
-  The [HTTPX release decision](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact)
-  blocks this snapshot until its Runtime dependency clears the advisory.
-- Clarify the Hermes installer notice and setup instructions. Installation
-  alone does not authorize a provider switch or a second MCP connection.
-- Published Runtime 0.7.3 and MCP 0.3.7 support MCP Python SDK 1.x/2.x.
-  The unpublished Runtime candidate keeps that path. Only its isolated modern
-  stdio entry point requires SDK 2.x and HTTPX2, not the Hermes Native host.
-  A Python SDK major does not define the negotiated MCP protocol version.
+- Installing the Skill alone does not authorize a provider switch or a second MCP connection.
+- Default the optional standalone installer to public Runtime 0.8.0; the metadata-only MCP distribution 0.4.0 uses the same Runtime. Existing profiles are not migrated. Preserve the previous wheel lock for explicit probes.
+- Ordinary stdio supports SDK 1.x/2.x; only the opt-in isolated entry requires SDK 2.3+ and HTTPX2. Hermes native requires Hermes 1.0.1+.
+- Keep the Skill snapshot hold: Runtime reduces decompression exposure on its guarded routes but still depends on affected standard HTTPX. Runtime and MCP exceptions are component-specific.
 
 ## skills-20261128.1 — 2026-11-28 (UTC)
 

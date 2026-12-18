@@ -10,7 +10,7 @@ Five skills for development and Qdrant memory workflows that you can install ind
 | [repository-quality-gate-fixer](repository-quality-gate-fixer/SKILL.md) | 0.8.1 | Audit or fix repository/PR quality gates. The optional probe requires Python 3.10+. Validation uses the project's own toolchain. |
 | [sonarcloud-link-inspector](sonarcloud-link-inspector/SKILL.md) | 1.1.1 | Inspect EU/US SonarCloud links using read-only requests. Requires Python 3.10+, requests, and network access. Private data requires an authorized token supplied through an environment variable. |
 | [dev-jev](dev-jev/SKILL.md) | 0.2.1 | Use available Jev tools for bounded semantic judgment. The provider is optional. Continue the main task when it is unavailable. Telemetry requires Python 3.10+ and uses only the standard library. |
-| [qdrant-memory](qdrant-memory/SKILL.md) | 0.4.10 | Agent-neutral memory tools/CLI with memory policy, taxonomy, search guidance and verified experience capture; plus maintenance, policy upgrade, Mem0 migration and Codex v1/v2 portability. New installs use Runtime 0.7.3. Portable exports preserve a safe exit across harnesses; native adoption requires client verification. Standalone runtime and MCP work without Hermes. |
+| [qdrant-memory](qdrant-memory/SKILL.md) | 0.4.10 | Agent-neutral memory tools/CLI with memory policy, taxonomy, search guidance and verified experience capture; plus maintenance, policy upgrade, Mem0 migration and Codex v1/v2 portability. New installs use Runtime 0.8.0. Portable exports preserve a safe exit across harnesses; native adoption requires client verification. Standalone runtime and MCP work without Hermes. |
 
 Skill entrypoints and bundled instructions use English by default. Installing or loading a skill does not authorize edits, commits, pushes, or remote changes. Skills can cooperate when the task calls for it. There is no mandatory invocation chain.
 
@@ -139,7 +139,7 @@ an authorized memory scope or keep private scopes. Install the skill and its
 runtime separately. Skill 0.4.10 clarifies installation permissions, exact
 category filters, evidence for repository lessons and recovery of protected
 upgrade plans. It does not migrate profiles or change providers. The published
-DSH Bundle 0.2.0-rc.6 is incomplete; do not install it. For the separately
+DSH Bundle rc.7 supports DSH 0.3.0-rc.3 only; do not install broken Bundle rc.6. For the separately
 authorized explicit MCP route, see [DSH setup](qdrant-memory/references/dsh.md).
 Handoff verification does not establish native adoption.
 Exports remain readable without the service or a subscription. A merge to
@@ -147,18 +147,18 @@ Exports remain readable without the service or a subscription. A merge to
 [release list](https://github.com/cnkang/skills/releases) only after it is
 published and its notes include qdrant-memory 0.4.10.
 
-The bundled Runtime installer selects Runtime 0.7.3 and its `mcp` extra. This
+The bundled Runtime installer selects Runtime 0.8.0 and its `mcp` extra. This
 serves stdio MCP directly without the separate metadata-only distribution
-`qdrant-memory-mcp` 0.3.7. Both support MCP Python SDK 1.x and 2.x.
-The unpublished Runtime candidate retains that standalone path. Only its
+`qdrant-memory-mcp` 0.4.0. Both support MCP Python SDK 1.x and 2.x.
+Only the
 opt-in modern stdio entry point requires SDK 2.x and HTTPX2 in a dedicated
 environment. Do not upgrade Hermes dependencies for it. The SDK major is
 not the MCP wire protocol version. See the [compatibility guide](docs/qdrant-memory-compatibility.md).
 
 **Snapshot on hold.** The optional installer resolves a Runtime that depends
 on [affected HTTPX versions](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
-through 0.29.0. See the [release decision](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/f60edec966aa1ecc81489613eb9093aea24b92bd/docs/design/httpx-snyk-23352778-decision.md#release-impact).
-Installing this Skill alone does not install or patch the Runtime.
+through 0.29.0. See the [release decision](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/144f3b716aa953c6a7c5e3bf0d5a1e47960bba56/docs/design/httpx-snyk-23352778-decision.md#release-impact).
+Runtime 0.8.0 rejects encoded responses before decompression on guarded routes, including Qdrant REST. HTTPX remains affected. A Skill exception requires separate approval. Installing the Skill alone does not install the Runtime.
 Do not install unpublished candidates from PyPI.
 The commands pin exact PyPI versions:
 
@@ -171,12 +171,12 @@ npx skills@latest add cnkang/skills --skill qdrant-memory -a codex -g
 # Choose another supported agent ID, or multiple IDs, as needed.
 python3 -m venv /private/path/qdrant-env
 /private/path/qdrant-env/bin/python -m pip install \
-  'hermes-plugin-qdrant-memory[mcp]==0.7.3'
+  'hermes-plugin-qdrant-memory[mcp]==0.8.0'
 ```
 
 The backend retains its original repository/distribution name. Its standalone
 CLI and stdio MCP server require no Hermes installation.
-For MCP-focused agents, use the published Runtime 0.7.3 command installed
+For MCP-focused agents, use the published Runtime 0.8.0 command installed
 above to start its stdio MCP server. Configure and initialize the profile first:
 
 ```bash
