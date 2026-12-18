@@ -24,7 +24,11 @@
 - Installing the Skill alone does not authorize a provider switch or a second MCP connection.
 - Default the optional standalone installer to public Runtime 0.8.0; the metadata-only MCP distribution 0.4.0 uses the same Runtime. Existing profiles are not migrated. Preserve the previous wheel lock for explicit probes.
 - Ordinary stdio supports SDK 1.x/2.x; only the opt-in isolated entry requires SDK 2.3+ and HTTPX2. Hermes native requires Hermes 1.0.1+.
-- Keep the Skill snapshot hold: Runtime reduces decompression exposure on its guarded routes but still depends on affected standard HTTPX. Runtime and MCP exceptions are component-specific.
+- Document the maintainer's one-time release exception for Skill 0.4.10 and
+  SNYK-PYTHON-HTTPX-23352778. The Skill alone installs no Python dependencies;
+  running the optional Runtime installer can still resolve affected standard
+  HTTPX. Runtime 0.8.0 protects its guarded HTTP paths against decoded compressed
+  responses, not host-owned clients. No scan, threshold or other gate changes.
 
 ## skills-20261128.1 — 2026-11-28 (UTC)
 

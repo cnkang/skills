@@ -145,10 +145,15 @@ SDK 1.x 和 2.x。只有可选的
 现代 stdio 入口要求在专用环境中使用 SDK 2.x 和 HTTPX2；请勿为此升级 Hermes
 依赖。SDK 主版本不是 MCP 协议版本，详见[兼容性指南](docs/qdrant-memory-compatibility.md)。
 
-**快照暂缓发布。** 可选安装器选用的 Runtime 依赖
-[受影响的 HTTPX 版本](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
-（包括 0.29.0 及更早版本）。详见[发布决策](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/144f3b716aa953c6a7c5e3bf0d5a1e47960bba56/docs/design/httpx-snyk-23352778-decision.md#release-impact)。
-Runtime 0.8.0 在 Qdrant REST 等受保护路径解压前拒绝压缩响应，但不修复 HTTPX 本身。本 Skill 的发布例外需独立批准；单独安装 Skill 不会安装 Runtime。请勿从 PyPI 安装未发布的候选版。
+**HTTPX 发布例外仅适用于 Qdrant Memory Skill 0.4.10。** 单独安装 Skill 指令不会安装 Python 依赖。
+另行运行可选安装器时，将安装公开的 Runtime 0.8.0；它直接及通过 Qdrant Client 引入
+[受影响的标准 HTTPX](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)。
+Runtime 0.8.0 在自己负责且受保护的 Qdrant REST、嵌入、Owner LLM 和生命周期回执请求上，
+会在解压前拒绝压缩响应。该措施降低这些路径的解压风险，不会修复 HTTPX，也不覆盖宿主自己的 HTTP 客户端。
+请使用遵守 identity 编码的可信服务。详见 [Runtime 风险记录及剩余限制](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/v0.8.0/docs/design/httpx-snyk-23352778-decision.md#residual-risks)。
+维护者仅批准这次 0.4.10 快照的这项已知风险，扫描和其他门禁不变。以发布列表确认快照是否已经发布。
+
+请勿从 PyPI 安装未发布的候选版。
 以下命令固定安装精确的 PyPI 版本：
 
 直接使用 `venv` 和 `pip` 不会执行自带安装器的 ACL 检查。

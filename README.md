@@ -155,10 +155,19 @@ opt-in modern stdio entry point requires SDK 2.x and HTTPX2 in a dedicated
 environment. Do not upgrade Hermes dependencies for it. The SDK major is
 not the MCP wire protocol version. See the [compatibility guide](docs/qdrant-memory-compatibility.md).
 
-**Snapshot on hold.** The optional installer resolves a Runtime that depends
-on [affected HTTPX versions](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
-through 0.29.0. See the [release decision](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/144f3b716aa953c6a7c5e3bf0d5a1e47960bba56/docs/design/httpx-snyk-23352778-decision.md#release-impact).
-Runtime 0.8.0 rejects encoded responses before decompression on guarded routes, including Qdrant REST. HTTPX remains affected. A Skill exception requires separate approval. Installing the Skill alone does not install the Runtime.
+**HTTPX release exception (Qdrant Memory Skill 0.4.10 only).** Installing
+the Skill's instructions alone installs no Python dependencies. Running its
+optional installer separately installs public Runtime 0.8.0, which still
+resolves [affected standard HTTPX](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
+both directly and through Qdrant Client. On guarded Runtime-owned Qdrant REST,
+embedding, Owner LLM and lifecycle receipt requests, Runtime 0.8.0 rejects
+encoded responses before decoding. This reduces decompression exposure on those
+paths; it neither patches HTTPX nor covers HTTP clients supplied by a host.
+Use trusted endpoints that honor identity encoding. See [the Runtime risk record
+and remaining limits](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/v0.8.0/docs/design/httpx-snyk-23352778-decision.md#residual-risks).
+The maintainer approved this known finding for the 0.4.10 snapshot only.
+Scans and other gates are unchanged. Confirm publication in the release list.
+
 Do not install unpublished candidates from PyPI.
 The commands pin exact PyPI versions:
 
