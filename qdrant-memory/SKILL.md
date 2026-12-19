@@ -68,11 +68,11 @@ prefix. Match the discovered schema and raw tool suffix. Never invent a tool or
 strip scope checks. Do not install, update to, or enable the published npm Bundle
 `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`: the tarball omits
 `native/index.js`, so all modes fail to load. Keep existing profiles intact.
-The published DSH Bundle rc.7 supports DSH `0.3.0-rc.3` only; do not
-set up or enable it on other versions, including 0.2.x and 0.3.0-rc.2. For an
-authorized new explicit MCP setup, confirm the current MCP installation guide matches
-your host before using the Python/uvx overlay in [DSH setup](references/dsh.md).
-The overlay does not capture or prefetch turns.
+The published DSH Bundle rc.8 supports DSH `0.3.0-rc.3` and `0.3.0-rc.4` only;
+do not set up or enable it on other versions, including 0.2.x and 0.3.0-rc.2.
+Its default Launcher provisions Runtime 0.8.0. The separately authorized
+Python/uvx overlay still requires DSH `0.3.0-rc.3` and does not capture or
+prefetch turns. See [DSH setup](references/dsh.md).
 
 ## Memory judgment
 

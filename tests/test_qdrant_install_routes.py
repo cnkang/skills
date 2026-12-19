@@ -63,23 +63,30 @@ def test_dsh_public_prerelease_and_acceptance_are_separate():
     assert "Roll back to public Bundle" not in text
     assert "#alternative-pythonuvx-overlay" in text
     assert "#备选pythonuvx-overlay" in text
-    assert "0.1.0-rc.15" in text
-    assert "Runtime 0.7.3" in text
-    assert "unpublished candidates" not in text
+    assert "`0.1.0-rc.16`, which provisions Runtime 0.8.0" in text
+    assert "requires Node.js `^24.22.3 || >=26.13.1`" in text
+    assert "dsh plugin --profile PROFILE add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.8" in text
     assert "real-model" in text
     assert "protected Cloud" in text
     for page in (skill, text):
         normalized = " ".join(page.split())
-        assert "DSH `0.3.0-rc.3` only" in normalized
+        assert "DSH `0.3.0-rc.3` and `0.3.0-rc.4` only" in normalized
+        assert "overlay still requires DSH `0.3.0-rc.3`" in normalized
         assert "0.2.x" in normalized
+        assert "rc.7" not in normalized
     assert "versioned npm package" in text
-    assert "The published DSH Bundle rc.7 supports" in skill
+    assert "qdrant-memory-dsh-bundle/v/0.2.0-rc.8" in text
+    assert "isolated install, rollback and removal passed" in text.lower()
+    for name in ("README.md", "README_zh-CN.md"):
+        readme = (ROOT / name).read_text(encoding="utf-8")
+        assert "releases/tag/dsh-bundle-v0.2.0-rc.8" in readme
+        assert "0.3.0-rc.4" in readme
     assert "dsh --version" in text
     # Older snapshots document hosts that are no longer supported.
     assert "8e4931465acd3ec2d5a8e09284847d4276ebaf74" not in text
     # Native rollback differs from Bundle removal; link its own guide.
     assert "integrations/dsh/native/README.md#migration-rollback-and-troubleshooting" in text
-    assert "Desktop GUI acceptance remains unverified" in text
+    assert "Desktop GUI acceptance remain unverified" in text
     assert "source candidate is not a published" not in text
     assert "currently published Bundle remains 0.1.6" not in text
     assert "0.2.0-rc.1" not in text
