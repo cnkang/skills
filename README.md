@@ -139,8 +139,10 @@ an authorized memory scope or keep private scopes. Install the skill and its
 runtime separately. Skill 0.4.10 clarifies installation permissions, exact
 category filters, evidence for repository lessons and recovery of protected
 upgrade plans. It does not migrate profiles or change providers. The published
-DSH Bundle rc.7 supports DSH 0.3.0-rc.3 only; do not install broken Bundle rc.6. For the separately
-authorized explicit MCP route, see [DSH setup](qdrant-memory/references/dsh.md).
+[DSH Bundle rc.8](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.8)
+supports DSH 0.3.0-rc.3 and 0.3.0-rc.4; do not install broken Bundle rc.6.
+The separately authorized explicit MCP overlay still requires DSH 0.3.0-rc.3.
+See [DSH setup](qdrant-memory/references/dsh.md).
 Handoff verification does not establish native adoption.
 Exports remain readable without the service or a subscription. A merge to
 `main` does not publish a Skills snapshot: choose a snapshot from the

@@ -1,6 +1,10 @@
 # WorkBuddy
 
 Use the [Qdrant Memory connector guide](https://github.com/cnkang/qdrant-memory-mcp/tree/main/integrations/workbuddy).
+The [published Connector 0.2.7 ZIP](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.7)
+pins Launcher 0.1.0-rc.16 and Runtime 0.8.0. The separate Python/uvx route
+uses MCP 0.4.0 with Runtime 0.8.0. A Release ZIP does not establish
+WorkBuddy Marketplace or Desktop GUI acceptance.
 The connector packages this canonical Skill at an exact commit. Keep its body
 and references together. WorkBuddy-specific metadata belongs to the connector.
 

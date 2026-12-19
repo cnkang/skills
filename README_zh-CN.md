@@ -132,8 +132,9 @@ CI 同时检查固定基线和最新 CLI。真实 agent 授权与调用行为的
 或 MCP 工具的 agent。多个 agent 可以共享授权的记忆作用域，也可以保留私有
 作用域。skill 和运行时分别安装。0.4.10 明确了安装授权边界、分类精确过滤、
 仓库经验的证据要求和受保护升级计划的恢复流程，不会迁移 profile 或切换提供方。
-DSH Bundle rc.7 仅支持 DSH 0.3.0-rc.3，Bundle rc.6 缺少必要文件，请勿安装。单独授权的显式
-MCP 路径见 [DSH 设置](qdrant-memory/references/dsh.md)。
+[DSH Bundle rc.8](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.8)
+支持 DSH 0.3.0-rc.3 和 0.3.0-rc.4；Bundle rc.6 缺少必要文件，请勿安装。
+单独授权的显式 MCP overlay 仍仅支持 DSH 0.3.0-rc.3，详见 [DSH 设置](qdrant-memory/references/dsh.md)。
 交接验证不等于原生系统已接管；导出内容无需服务或订阅即可读取。
 合并到 `main` 不会自动发布 Skills 快照：请从
 [发布列表](https://github.com/cnkang/skills/releases)

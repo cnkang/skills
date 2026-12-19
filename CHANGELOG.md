@@ -17,7 +17,10 @@
   upgrade workflow. An enrolled destination needs the same `--policy` file
   for `upgrade plan`, `plan --replace`, `apply` and `resume`; Runtime refuses
   it otherwise. A private, unenrolled destination omits `--policy`.
-- Identify the published DSH Bundle rc.7 (DSH 0.3.0-rc.3 only) and its separate Runtime 0.7.3/Launcher rc.15 pins. Do not install broken Bundle rc.6.
+- Document the published DSH Bundle rc.8 for DSH 0.3.0-rc.3 and 0.3.0-rc.4.
+  Legacy mode uses Launcher 0.1.0-rc.16 and Runtime 0.8.0. The separately
+  authorized Python/uvx overlay still requires DSH 0.3.0-rc.3. Do not install
+  broken Bundle rc.6.
 - Document how to verify a single MCP connection and the four expected
   tools in host inventories. Keep automatic capture separate from explicit
   tools and require evidence before saving engineering lessons.
