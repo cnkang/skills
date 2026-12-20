@@ -445,9 +445,9 @@ h2==4.4.1 \
     --hash=sha256:0e25f1462b23c9cb82d9eb02e28bc706dac2a68cb457c6a0d74d63c8a2a5d0e6 \
     --hash=sha256:4e866ffb1a869ae14dd9b5e6beb5c24a13da0495ad72b65925ded182521c1516
     # via httpx
-hermes-plugin-qdrant-memory==0.8.0 \
-    --hash=sha256:c46e5e5f48a00fc0730024dd1ad03163d085dae916c89a8e2dec47e929fc1b27 \
-    --hash=sha256:fa6c37c07a83f7dfd1f83f590976f8cbe311bbe9215ff99db65b2f5fca89a15b
+hermes-plugin-qdrant-memory==0.8.1 \
+    --hash=sha256:b293906874fdb47cb0219237c81c1e25a618de4ef7fd1d546882cedf447f028b \
+    --hash=sha256:32aa47ae617e0371e593e25413584b8610cb84ff6db825aafed1f229f83be603
     # via -r requirements-current-runtime-ci.in
 hpack==4.2.0 \
     --hash=sha256:0895cfa3b5531fc65fe439c05eb65144f123bf7a394fcaa56aa423548d8e45c0 \

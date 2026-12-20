@@ -4,7 +4,7 @@ description: Use when a task continues earlier work, depends on a past decision 
 license: MIT
 compatibility: Requires a configured Qdrant memory runtime and embedding service. Use scoped MCP tools or the qdrant-memory standalone CLI without Hermes. Existing Hermes tools and hermes qdrant-memory remain compatible. Install and configure the runtime separately.
 metadata:
-  version: "0.4.10"
+  version: "0.4.11"
 ---
 
 # Qdrant memory
@@ -163,8 +163,8 @@ of a new, empty destination or a provider switch. Enable the plugin with
 `hermes memory setup` and select qdrant-memory only for the authorized target
 profile. If the plugin cannot be used for that profile, register this skill's
 MCP server only when the user chooses that interface. Other agents can still
-use this skill. Runtime 0.8.0 native requires Hermes 1.0.1 or newer. The Catalog pins Runtime 0.7.3 at the release commit and can lag
-PyPI between releases; use the
+use this skill. Runtime 0.8.1 native requires Hermes 1.0.1 or newer. The Catalog uses its own
+immutable source pin and can lag PyPI; check the version Hermes offers. Use the
 [installation guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md)
 for the reviewed fixed-SHA source alternative.
 

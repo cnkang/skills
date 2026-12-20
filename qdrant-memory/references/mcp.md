@@ -38,8 +38,9 @@ A saved settings entry alone does not verify a connection.
 
 ## Python SDK and protocol compatibility
 
-Published Runtime 0.8.0 and MCP distribution 0.4.0 support MCP Python SDK 1.x
-and 2.x (`mcp>=1.30,<3`). Only the opt-in `qdrant_memory.modern_mcp` server requires
+Direct Runtime 0.8.1 and MCP distribution 0.4.0 support MCP Python SDK 1.x
+and 2.x (`mcp>=1.30,<3`). MCP 0.4.0 independently pins Runtime 0.8.0.
+Choose one installation route per dedicated environment. Only the opt-in `qdrant_memory.modern_mcp` server requires
 a dedicated virtual environment with isolated Python (`-I`), `mcp>=2.3,<3`
 and `httpx2>=2.18.1,<3`. Do not install isolated server dependencies into Hermes
 Native. Neither the bundled installer nor the published MCP package selects

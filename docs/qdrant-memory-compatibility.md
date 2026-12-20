@@ -34,7 +34,7 @@ release commit `c85d2bce788b117dddd854bb124971f7de8e564c` (Runtime 0.2.2) as a
 compatibility baseline. Offline contracts skip explicitly when no plugin checkout
 is supplied. A supplied but invalid checkout fails. A separate mandatory
 Ubuntu/macOS/Windows job runs Hub fixtures and disposable runtime E2E against the
-published PyPI Runtime 0.8.0 package and Hermes pinned to
+published PyPI Runtime 0.8.1 package and Hermes pinned to
 `0d1146454c1f98757ec420f14ab480c29dc8367e`. The test reconstructs the host plugin
 root from installed wheel files, so this lane validates the public artifact rather
 than a Runtime source checkout. On 2026-12-14 the same six tests passed on Runtime 0.7.3
@@ -44,9 +44,9 @@ Ordinary package jobs leave these environment-driven
 tests disabled. Dedicated acceptance jobs reject any skip, failure, error or
 insufficient test count and retain JUnit reports for 14 days. `Required checks`
 fails if any package, distribution, contract, Hermes E2E or Pi host job fails or is skipped.
-Runtime `v0.8.0` is pinned to source commit
-`144f3b716aa953c6a7c5e3bf0d5a1e47960bba56`; its public wheel is verified by SHA-256
-`fa6c37c07a83f7dfd1f83f590976f8cbe311bbe9215ff99db65b2f5fca89a15b`.
+Runtime `v0.8.1` is pinned to source commit
+`7d015a3892fa865d9c0e22700c8576e9575681c3`; its public wheel is verified by SHA-256
+`32aa47ae617e0371e593e25413584b8610cb84ff6db825aafed1f229f83be603`.
 A separate required three-platform standalone matrix installs the pinned
 backend independently with MCP SDK 1.x and 2.x. It also exercises real JSON
 CLI subprocesses and an official MCP client without Hermes source or fake host
@@ -59,13 +59,13 @@ isolated global Codex directory. It executes that
 installed package's backend installer in a fresh venv. The installer fetches
 an exact PyPI release by default, or a separately configured immutable source
 when testing a newer, unpublished Runtime candidate. Source selection is never
-a fallback for the published Runtime 0.8.0 default. It verifies version and source provenance,
+a fallback for the published Runtime 0.8.1 default. It verifies version and source provenance,
 CLI init/doctor/add, official stdio MCP discovery/search/delete and safe reuse.
 The installation report has a required zero-skip gate. Embeddings use localhost
 fixtures, with no Hermes installation or paid model calls.
 
 For current-release local acceptance, install `requirements-runtime-tests.txt`
-and `hermes-plugin-qdrant-memory==0.8.0` from PyPI into an isolated environment.
+and `hermes-plugin-qdrant-memory==0.8.1` from PyPI into an isolated environment.
 Set `QDRANT_MEMORY_PLUGIN_ROOT` to the installed `qdrant_memory` package
 directory. Then run:
 
@@ -91,9 +91,10 @@ exercise an LLM, automatic extraction, remote Qdrant or abrupt process terminati
 
 Install the skill independently, then install/configure the shared backend using
 [runtime setup](../qdrant-memory/references/runtime.md). The additive standalone
-installation defaults to exact PyPI Runtime 0.8.0. MCP-focused
-agents may use the metadata-only distribution; both packages support MCP Python
-SDK 1.x and 2.x. Hermes uses its native plugin with host-managed dependencies. Only the opt-in `qdrant_memory.modern_mcp` entry
+installation defaults to exact PyPI Runtime 0.8.1. MCP-focused
+agents may use the metadata-only MCP 0.4.0 distribution in a separate
+environment; it still pins Runtime 0.8.0. Both installation routes support
+MCP Python SDK 1.x and 2.x. Hermes uses its native plugin with host-managed dependencies. Only the opt-in `qdrant_memory.modern_mcp` entry
 point requires a dedicated virtual environment, isolated Python (`-I`),
 `mcp>=2.3,<3` and `httpx2>=2.18.1,<3`. The client negotiates the MCP wire
 protocol independently of the server's Python SDK version. Neither this

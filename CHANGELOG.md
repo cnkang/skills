@@ -11,6 +11,18 @@
 - Document Python 3.15 installer qualification and upstream blockers in
   [Python 3.15 notes](docs/python-315.md).
 
+### qdrant-memory 0.4.11
+
+- Update the optional standalone installer to published Runtime 0.8.1 and
+  verify its wheel in the required acceptance jobs. MCP distribution 0.4.0
+  continues to pin Runtime 0.8.0, as do the tested published DSH and WorkBuddy
+  routes. Skill installation alone does not upgrade those routes or any
+  existing profile.
+- Record the maintainer's snapshot-only acceptance of the existing
+  SNYK-PYTHON-HTTPX-23352778 finding in the optional Runtime installation.
+  Guarded Runtime-owned requests retain their mitigations; host-supplied
+  clients are outside that protection. Scans and all other gates are unchanged.
+
 ### qdrant-memory 0.4.10
 
 - Restore the protected Owner policy argument in the Runtime 0.7.3 policy
