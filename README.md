@@ -10,7 +10,7 @@ Five skills for development and Qdrant memory workflows that you can install ind
 | [repository-quality-gate-fixer](repository-quality-gate-fixer/SKILL.md) | 0.8.1 | Audit or fix repository/PR quality gates. The optional probe requires Python 3.10+. Validation uses the project's own toolchain. |
 | [sonarcloud-link-inspector](sonarcloud-link-inspector/SKILL.md) | 1.1.1 | Inspect EU/US SonarCloud links using read-only requests. Requires Python 3.10+, requests, and network access. Private data requires an authorized token supplied through an environment variable. |
 | [dev-jev](dev-jev/SKILL.md) | 0.2.1 | Use available Jev tools for bounded semantic judgment. The provider is optional. Continue the main task when it is unavailable. Telemetry requires Python 3.10+ and uses only the standard library. |
-| [qdrant-memory](qdrant-memory/SKILL.md) | 0.4.10 | Agent-neutral memory tools/CLI with memory policy, taxonomy, search guidance and verified experience capture; plus maintenance, policy upgrade, Mem0 migration and Codex v1/v2 portability. New installs use Runtime 0.8.0. Portable exports preserve a safe exit across harnesses; native adoption requires client verification. Standalone runtime and MCP work without Hermes. |
+| [qdrant-memory](qdrant-memory/SKILL.md) | 0.4.11 | Agent-neutral memory tools/CLI with memory policy, taxonomy, search guidance and verified experience capture; plus maintenance, policy upgrade, Mem0 migration and Codex v1/v2 portability. New installs use Runtime 0.8.1. Portable exports preserve a safe exit across harnesses; native adoption requires client verification. Standalone runtime and MCP work without Hermes. |
 
 Skill entrypoints and bundled instructions use English by default. Installing or loading a skill does not authorize edits, commits, pushes, or remote changes. Skills can cooperate when the task calls for it. There is no mandatory invocation chain.
 
@@ -136,9 +136,8 @@ judgment and each skill's runtime dependencies.
 explicit edits, maintenance and Mem0 migration instructions. It supports Codex,
 OpenCode, Pi, Hermes and other agents that can call its CLI or MCP tools. Agents can share
 an authorized memory scope or keep private scopes. Install the skill and its
-runtime separately. Skill 0.4.10 clarifies installation permissions, exact
-category filters, evidence for repository lessons and recovery of protected
-upgrade plans. It does not migrate profiles or change providers. The published
+runtime separately. Skill 0.4.11 updates the optional standalone installer to
+Runtime 0.8.1. It does not migrate profiles or change providers. The published
 [DSH Bundle rc.8](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.8)
 supports DSH 0.3.0-rc.3 and 0.3.0-rc.4; do not install broken Bundle rc.6.
 The separately authorized explicit MCP overlay still requires DSH 0.3.0-rc.3.
@@ -147,27 +146,27 @@ Handoff verification does not establish native adoption.
 Exports remain readable without the service or a subscription. A merge to
 `main` does not publish a Skills snapshot: choose a snapshot from the
 [release list](https://github.com/cnkang/skills/releases) only after it is
-published and its notes include qdrant-memory 0.4.10.
+published and its notes include qdrant-memory 0.4.11.
 
-The bundled Runtime installer selects Runtime 0.8.0 and its `mcp` extra. This
+The bundled Runtime installer selects Runtime 0.8.1 and its `mcp` extra. This
 serves stdio MCP directly without the separate metadata-only distribution
-`qdrant-memory-mcp` 0.4.0. Both support MCP Python SDK 1.x and 2.x.
-Only the
-opt-in modern stdio entry point requires SDK 2.x and HTTPX2 in a dedicated
+`qdrant-memory-mcp` 0.4.0, which still pins Runtime 0.8.0. Choose one
+installation route per environment. Both support MCP Python SDK 1.x and 2.x.
+Only the opt-in modern stdio entry point requires SDK 2.3+ and HTTPX2 in a dedicated
 environment. Do not upgrade Hermes dependencies for it. The SDK major is
 not the MCP wire protocol version. See the [compatibility guide](docs/qdrant-memory-compatibility.md).
 
-**HTTPX release exception (Qdrant Memory Skill 0.4.10 only).** Installing
+**HTTPX release exception (Qdrant Memory Skill 0.4.11 only).** Installing
 the Skill's instructions alone installs no Python dependencies. Running its
-optional installer separately installs public Runtime 0.8.0, which still
+optional installer separately installs public Runtime 0.8.1, which still
 resolves [affected standard HTTPX](https://security.snyk.io/vuln/SNYK-PYTHON-HTTPX-23352778)
 both directly and through Qdrant Client. On guarded Runtime-owned Qdrant REST,
-embedding, Owner LLM and lifecycle receipt requests, Runtime 0.8.0 rejects
+embedding, Owner LLM and lifecycle receipt requests, Runtime 0.8.1 rejects
 encoded responses before decoding. This reduces decompression exposure on those
 paths; it neither patches HTTPX nor covers HTTP clients supplied by a host.
 Use trusted endpoints that honor identity encoding. See [the Runtime risk record
-and remaining limits](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/v0.8.0/docs/design/httpx-snyk-23352778-decision.md#residual-risks).
-The maintainer approved this known finding for the 0.4.10 snapshot only.
+and remaining limits](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/v0.8.1/docs/design/httpx-snyk-23352778-decision.md#residual-risks).
+The maintainer approved this known finding for the 0.4.11 snapshot only.
 Scans and other gates are unchanged. Confirm publication in the release list.
 
 Do not install unpublished candidates from PyPI.
@@ -182,12 +181,12 @@ npx skills@latest add cnkang/skills --skill qdrant-memory -a codex -g
 # Choose another supported agent ID, or multiple IDs, as needed.
 python3 -m venv /private/path/qdrant-env
 /private/path/qdrant-env/bin/python -m pip install \
-  'hermes-plugin-qdrant-memory[mcp]==0.8.0'
+  'hermes-plugin-qdrant-memory[mcp]==0.8.1'
 ```
 
 The backend retains its original repository/distribution name. Its standalone
 CLI and stdio MCP server require no Hermes installation.
-For MCP-focused agents, use the published Runtime 0.8.0 command installed
+For MCP-focused agents, use the published Runtime 0.8.1 command installed
 above to start its stdio MCP server. Configure and initialize the profile first:
 
 ```bash
