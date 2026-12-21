@@ -30,17 +30,18 @@ def test_distribution_path_helpers(tmp_path):
     assert distribution._lock_path(cwd, env, "global") == state / "skills/.skill-lock.json"
 
 
+@pytest.mark.parametrize("windows", [False, True])
 @pytest.mark.parametrize("version", ["1.7.0", "1.11.0"])
-def test_host_paths_keep_legacy_directories(version):
-    hosts = distribution._host_paths(version)
+def test_host_paths_keep_legacy_directories(version, windows):
+    hosts = distribution._host_paths(version, windows=windows)
     assert hosts["kiro-cli"] == (".kiro/skills", ".kiro/skills")
     assert hosts["qwen-code"] == (".qwen/skills", ".qwen/skills")
     assert hosts["hermes-agent"] == (".hermes/skills", ".hermes/skills")
 
 
 def test_host_paths_use_universal_directories_in_modern_cli():
-    hosts = distribution._host_paths("1.12.1")
-    assert hosts.keys() == distribution._host_paths("1.7.0").keys()
+    hosts = distribution._host_paths("1.12.1", windows=False)
+    assert hosts.keys() == distribution._host_paths("1.7.0", windows=False).keys()
     assert hosts["kiro-cli"] == (".agents/skills", ".agents/skills")
     assert hosts["qwen-code"] == (".agents/skills", ".agents/skills")
     assert hosts["hermes-agent"] == (".agents/skills", ".hermes/skills")
@@ -48,7 +49,63 @@ def test_host_paths_use_universal_directories_in_modern_cli():
 
 def test_host_paths_require_a_resolved_version():
     with pytest.raises(ValueError, match="Unexpected skills CLI version"):
-        distribution._host_paths("latest")
+        distribution._host_paths("latest", windows=False)
+
+
+def test_modern_hermes_windows_global_path_uses_isolated_local_app_data(tmp_path):
+    cwd = tmp_path / "project"
+    env = distribution.isolated_env(tmp_path / "home")
+    paths = distribution._host_paths("1.12.1", windows=True)["hermes-agent"]
+    assert distribution._host_folder(paths, False, cwd, env) == cwd / ".agents/skills"
+    assert distribution._host_folder(paths, True, cwd, env) == Path(env["LOCALAPPDATA"]) / "hermes/skills"
+
+
+@pytest.mark.parametrize(("phase", "expected", "count"), [
+    ("all", ["install", "github-identifier", "update"], 119),
+    ("install", ["install", "github-identifier"], 83),
+    ("update", ["update"], 36),
+])
+def test_main_routes_real_cli_version_and_phases(phase, expected, count, tmp_path, monkeypatch, capsys):
+    cli = tmp_path / "cli.mjs"
+    called = []
+
+    def resolve(version, temp):
+        assert version == "latest"
+        return cli
+
+    def run(argv, *args):
+        if argv == ["node", str(cli), "--version"]:
+            return "1.12.1\n"
+        assert argv == ["node", "--version"]
+        return "v24.24.0\n"
+
+    def smoke(cli_path, temp, agents):
+        assert cli_path == cli
+        assert agents["kiro-cli"] == (".agents/skills", ".agents/skills")
+        called.append("install")
+        return 80
+
+    def github_identifier(cli_path, temp, hermes_paths):
+        assert cli_path == cli
+        assert hermes_paths[0] == ".agents/skills"
+        called.append("github-identifier")
+        return 3
+
+    def update(cli_path, temp):
+        assert cli_path == cli
+        called.append("update")
+        return 36
+
+    monkeypatch.setattr(sys, "argv", ["test_distribution.py", "--cli-version", "latest", "--only", phase])
+    monkeypatch.setattr(distribution.shutil, "which", lambda _: "node")
+    monkeypatch.setattr(distribution, "resolve_cli", resolve)
+    monkeypatch.setattr(distribution, "run", run)
+    monkeypatch.setattr(distribution, "smoke", smoke)
+    monkeypatch.setattr(distribution, "github_identifier_tests", github_identifier)
+    monkeypatch.setattr(distribution, "update_tests", update)
+    assert distribution.main() == 0
+    assert called == expected
+    assert f"PASS: {count} real CLI" in capsys.readouterr().out
 
 
 def test_smoke_selections_reinstalls_each_selection(tmp_path, monkeypatch):
