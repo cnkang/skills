@@ -17,16 +17,24 @@ from pathlib import Path
 from validate_skills import LEGACY_SKILLS, QDRANT_SKILLS, SKILLS, validate_skill
 
 ROOT = Path(__file__).resolve().parents[1]
+# Effective install directories (project, global) in disposable profiles.
 AGENTS = {
-    "codex": (".agents/skills", ".codex/skills"),
+    "codex": (".agents/skills", ".agents/skills"),
     "claude-code": (".claude/skills", ".claude/skills"),
-    "opencode": (".agents/skills", ".config/opencode/skills"),
-    "cursor": (".agents/skills", ".cursor/skills"),
-    "gemini-cli": (".agents/skills", ".gemini/skills"),
+    "opencode": (".agents/skills", ".agents/skills"),
+    "cursor": (".agents/skills", ".agents/skills"),
+    "gemini-cli": (".agents/skills", ".agents/skills"),
     "kiro-cli": (".kiro/skills", ".kiro/skills"),
     "kimi-code-cli": (".agents/skills", ".agents/skills"),
     "qwen-code": (".qwen/skills", ".qwen/skills"),
     "hermes-agent": (".hermes/skills", ".hermes/skills"),
+}
+# skills 1.12 adopted universal paths for these hosts. Hermes still uses
+# its own global directory (vercel-labs/skills#3126).
+UNIVERSAL_HOST_PATHS = {
+    "kiro-cli": (".agents/skills", ".agents/skills"),
+    "qwen-code": (".agents/skills", ".agents/skills"),
+    "hermes-agent": (".agents/skills", ".hermes/skills"),
 }
 HELPERS = {
     "qdrant-memory": "install_runtime.py",
@@ -103,13 +111,17 @@ def selection_cases() -> list[tuple[str, ...]]:
     ]
 
 
+def _host_paths(version: str) -> dict[str, tuple[str, str]]:
+    # Use the resolved CLI version even when the requested npm tag is "latest".
+    parts = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version)
+    if parts is None:
+        raise ValueError(f"Unexpected skills CLI version: {version!r}")
+    return AGENTS | UNIVERSAL_HOST_PATHS if tuple(map(int, parts.groups())) >= (1, 12, 0) else AGENTS
+
+
 def _host_folder(paths: tuple[str, str], global_scope: bool, cwd: Path, env: dict[str, str]) -> Path:
-    """Return the install directory for one host, scope and method."""
-    if not global_scope:
-        return cwd / paths[0]
-    if paths[0] == ".agents/skills":
-        return Path(env["HOME"]) / ".agents/skills"
-    return Path(env["HOME"]) / paths[1]
+    """Return the expected install directory for one host and scope."""
+    return Path(env["HOME"]) / paths[1] if global_scope else cwd / paths[0]
 
 
 def _smoke_selections(node: str, cli: Path, temp: Path) -> int:
@@ -147,14 +159,14 @@ def _smoke_host_case(
     assert {p.name for p in folder.iterdir() if (p / "SKILL.md").exists()} == set(selected)
 
 
-def _smoke_hosts(node: str, cli: Path, temp: Path) -> int:
+def _smoke_hosts(node: str, cli: Path, temp: Path, agents: dict[str, tuple[str, str]]) -> int:
     # Every named host/scope/method; Qdrant packages additionally on Codex/Hermes.
-    for agent, paths in AGENTS.items():
+    for agent, paths in agents.items():
         for global_scope in (False, True):
             for copy in (False, True):
                 _smoke_host_case(node, cli, paths, agent, global_scope, copy, temp)
         print(f"PASS: {agent} project/global symlink/copy package installation", flush=True)
-    return len(AGENTS) * 4
+    return len(agents) * 4
 
 
 def _smoke_use(node: str, cli: Path, temp: Path) -> int:
@@ -171,13 +183,13 @@ def _smoke_use(node: str, cli: Path, temp: Path) -> int:
     return 1
 
 
-def smoke(cli: Path, temp: Path) -> int:
+def smoke(cli: Path, temp: Path, agents: dict[str, tuple[str, str]]) -> int:
     node = shutil.which("node")
     assert node
     listing = run([node, str(cli), "add", str(ROOT), "--list"], temp, isolated_env(temp / "list-home"))
     assert all(name in listing for name in SKILLS)
     selections = _smoke_selections(node, cli, temp)
-    hosts = _smoke_hosts(node, cli, temp)
+    hosts = _smoke_hosts(node, cli, temp, agents)
     use = _smoke_use(node, cli, temp)
     return 1 + selections + hosts + use
 
@@ -187,7 +199,7 @@ def commit_fixture(source: Path, env: dict[str, str]) -> None:
     run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "fixture update"], source, env)
 
 
-def github_identifier_tests(cli: Path, temp: Path) -> int:
+def github_identifier_tests(cli: Path, temp: Path, hermes_paths: tuple[str, str]) -> int:
     """Exercise documented cnkang/skills syntax against unpublished local bytes."""
     base = temp / "github-identifier"
     cwd = base / "project"
@@ -209,7 +221,7 @@ def github_identifier_tests(cli: Path, temp: Path) -> int:
     assert all(name in listing for name in SKILLS)
     run([*command, "--skill", QDRANT_SKILLS[0], "-a", "hermes-agent", "-y"], cwd, env)
     run([*command, "--skill", *QDRANT_SKILLS, LEGACY_SKILLS[0], "-a", "hermes-agent", "-y"], cwd, env)
-    installed = cwd / ".hermes/skills"
+    installed = _host_folder(hermes_paths, False, cwd, env)
     assert {p.name for p in installed.iterdir() if (p / "SKILL.md").exists()} == {*QDRANT_SKILLS, LEGACY_SKILLS[0]}
     for name in QDRANT_SKILLS:
         verify_package(installed / name, env, cwd)
@@ -383,7 +395,12 @@ def main() -> int:
         env = isolated_env(temp / "version-home")
         version = run([shutil.which("node"), str(cli), "--version"], temp, env).strip()
         print(f"Python {sys.version.split()[0]}; Node {run(['node', '--version'], temp, env).strip()}; skills {version}", flush=True)
-        commands = (smoke(cli, temp) + github_identifier_tests(cli, temp) if args.only != "update" else 0) + (update_tests(cli, temp) if args.only != "install" else 0)
+        commands = 0
+        if args.only != "update":
+            agents = _host_paths(version)
+            commands += smoke(cli, temp, agents) + github_identifier_tests(cli, temp, agents["hermes-agent"])
+        if args.only != "install":
+            commands += update_tests(cli, temp)
         print(f"PASS: {commands} real CLI install/use/update commands in isolated fixtures", flush=True)
     return 0
 

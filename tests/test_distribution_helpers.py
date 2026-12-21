@@ -21,13 +21,34 @@ def test_distribution_path_helpers(tmp_path):
     state = tmp_path / "state"
     cwd = tmp_path / "project"
     env = {"HOME": str(home), "XDG_STATE_HOME": str(state)}
-    assert distribution._host_folder((".agents/skills", ".codex/skills"), False, cwd, env) == cwd / ".agents/skills"
-    assert distribution._host_folder((".agents/skills", ".codex/skills"), True, cwd, env) == home / ".agents/skills"
+    assert distribution._host_folder((".agents/skills", ".hermes/skills"), False, cwd, env) == cwd / ".agents/skills"
+    assert distribution._host_folder((".agents/skills", ".hermes/skills"), True, cwd, env) == home / ".hermes/skills"
     assert distribution._host_folder((".qwen/skills", ".qwen/skills"), True, cwd, env) == home / ".qwen/skills"
     assert distribution._installed_folder(cwd, env, "project") == cwd / ".agents/skills"
     assert distribution._installed_folder(cwd, env, "global") == home / ".agents/skills"
     assert distribution._lock_path(cwd, env, "project") == cwd / "skills-lock.json"
     assert distribution._lock_path(cwd, env, "global") == state / "skills/.skill-lock.json"
+
+
+@pytest.mark.parametrize("version", ["1.7.0", "1.11.0"])
+def test_host_paths_keep_legacy_directories(version):
+    hosts = distribution._host_paths(version)
+    assert hosts["kiro-cli"] == (".kiro/skills", ".kiro/skills")
+    assert hosts["qwen-code"] == (".qwen/skills", ".qwen/skills")
+    assert hosts["hermes-agent"] == (".hermes/skills", ".hermes/skills")
+
+
+def test_host_paths_use_universal_directories_in_modern_cli():
+    hosts = distribution._host_paths("1.12.1")
+    assert hosts.keys() == distribution._host_paths("1.7.0").keys()
+    assert hosts["kiro-cli"] == (".agents/skills", ".agents/skills")
+    assert hosts["qwen-code"] == (".agents/skills", ".agents/skills")
+    assert hosts["hermes-agent"] == (".agents/skills", ".hermes/skills")
+
+
+def test_host_paths_require_a_resolved_version():
+    with pytest.raises(ValueError, match="Unexpected skills CLI version"):
+        distribution._host_paths("latest")
 
 
 def test_smoke_selections_reinstalls_each_selection(tmp_path, monkeypatch):
@@ -48,21 +69,21 @@ def test_smoke_selections_reinstalls_each_selection(tmp_path, monkeypatch):
 
 
 def test_smoke_hosts_covers_scope_and_methods(tmp_path, monkeypatch):
-    monkeypatch.setattr(distribution, "AGENTS", {"codex": (".agents/skills", ".codex/skills")})
+    agents = {"codex": (".agents/skills", ".agents/skills")}
     monkeypatch.setattr(distribution, "SKILLS", ("alpha",))
     monkeypatch.setattr(distribution, "QDRANT_SKILLS", ("beta",))
 
     def fake_run(argv, cwd, env, *, timeout=120):
         selected = argv[argv.index("--skill") + 1:argv.index("-a")]
         agent = argv[argv.index("-a") + 1]
-        folder = distribution._host_folder(distribution.AGENTS[agent], "-g" in argv, cwd, env)
+        folder = distribution._host_folder(agents[agent], "-g" in argv, cwd, env)
         for name in selected:
             _write_skill(folder, name)
         return ""
 
     monkeypatch.setattr(distribution, "run", fake_run)
     monkeypatch.setattr(distribution, "verify_package", lambda *args: None)
-    assert distribution._smoke_hosts("node", tmp_path / "cli", tmp_path) == 4
+    assert distribution._smoke_hosts("node", tmp_path / "cli", tmp_path, agents) == 4
 
 
 def test_smoke_use_reports_prompt_only(tmp_path, monkeypatch):
@@ -77,7 +98,7 @@ def test_smoke_combines_phase_counts(tmp_path, monkeypatch):
     monkeypatch.setattr(distribution, "_smoke_selections", lambda *args: 2)
     monkeypatch.setattr(distribution, "_smoke_hosts", lambda *args: 4)
     monkeypatch.setattr(distribution, "_smoke_use", lambda *args: 1)
-    assert distribution.smoke(tmp_path / "cli", tmp_path) == 8
+    assert distribution.smoke(tmp_path / "cli", tmp_path, {}) == 8
 
 
 def test_prepare_and_modify_update_source(tmp_path, monkeypatch):
