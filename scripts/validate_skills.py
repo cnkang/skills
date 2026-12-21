@@ -19,6 +19,12 @@ ENTRYPOINT = "SKILL.md"
 LINK = re.compile(r"\[[^\]]*\]\(([^\s)]+)(?:\s[^)]*)?\)")
 RESOURCE = re.compile(r"(?<![\w/])(?:scripts|references|examples|assets|agents)/[\w./-]+")
 IGNORED = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache"}
+CATALOG_READMES = ("README.md", "README_zh-CN.md")
+CATALOG_ROW = re.compile(
+    r"\|\s*\[(?P<name>[a-z0-9-]+)\]\((?P=name)/SKILL\.md\)\s*\|\s*(?P<version>\d+\.\d+\.\d+)\s*\|"
+)
+INSTALLER_VERSION = re.compile(r'^VERSION = "([^"]+)"', re.M)
+RUNTIME_PIN = "hermes-plugin-qdrant-memory[mcp]=={version}"
 
 
 def files_under(root: Path):
@@ -138,6 +144,95 @@ def validate_skill(root: Path) -> list[str]:
     return errors
 
 
+def skill_version(root: Path, name: str) -> str | None:
+    try:
+        version = frontmatter(root / name / ENTRYPOINT).get("metadata", {}).get("version")
+    except (ValueError, OSError, yaml.YAMLError, AttributeError):
+        return None
+    return version if isinstance(version, str) else None
+
+
+def check_catalog_versions(root: Path) -> list[str]:
+    errors: list[str] = []
+    expected = {name: skill_version(root, name) for name in SKILLS}
+    for readme_name in CATALOG_READMES:
+        path = root / readme_name
+        if not path.is_file():
+            errors.append(f"{readme_name}: missing catalog; copy each SKILL.md metadata.version into the Version column")
+            continue
+        found = {match.group("name"): match.group("version") for match in CATALOG_ROW.finditer(path.read_text(encoding="utf-8"))}
+        for name, version in expected.items():
+            if version is None:
+                continue
+            catalog_version = found.get(name)
+            if catalog_version != version:
+                shown = catalog_version if catalog_version is not None else "missing"
+                errors.append(
+                    f"{readme_name}: catalog lists {name} {shown} but {name}/SKILL.md metadata.version is {version}; "
+                    f"set the catalog Version cell to {version}"
+                )
+    return errors
+
+
+def installer_runtime_version(root: Path) -> str | None:
+    path = root / "qdrant-memory" / "scripts" / "install_runtime.py"
+    if not path.is_file():
+        return None
+    match = INSTALLER_VERSION.search(path.read_text(encoding="utf-8"))
+    return match.group(1) if match else None
+
+
+def check_runtime_default(root: Path) -> list[str]:
+    version = installer_runtime_version(root)
+    if version is None:
+        return ["qdrant-memory/scripts/install_runtime.py: missing VERSION = \"x.y.z\" default"]
+    errors: list[str] = []
+    pin = RUNTIME_PIN.format(version=version)
+    workflow = root / ".github" / "workflows" / "validate.yml"
+    if not workflow.is_file():
+        errors.append(
+            f".github/workflows/validate.yml: missing; pin the required Runtime lane to install_runtime.py VERSION {version}"
+        )
+    else:
+        text = workflow.read_text(encoding="utf-8")
+        runtime_envs = re.findall(r"QDRANT_RUNTIME_VERSION: '([^']+)'", text)
+        install_envs = re.findall(r"QDRANT_SKILL_INSTALL_DEFAULT_VERSION: '([^']+)'", text)
+        if not runtime_envs or any(found != version for found in runtime_envs):
+            errors.append(
+                f".github/workflows/validate.yml: QDRANT_RUNTIME_VERSION is {runtime_envs or ['missing']} but install_runtime.py VERSION is {version}; set every required-lane QDRANT_RUNTIME_VERSION to {version}"
+            )
+        if not install_envs or any(found != version for found in install_envs):
+            errors.append(
+                f".github/workflows/validate.yml: QDRANT_SKILL_INSTALL_DEFAULT_VERSION is {install_envs or ['missing']} but install_runtime.py VERSION is {version}; set every QDRANT_SKILL_INSTALL_DEFAULT_VERSION to {version}"
+            )
+        if f"requirements-runtime-qdrant-memory-{version}.txt" not in text:
+            errors.append(
+                f".github/workflows/validate.yml: required Runtime lane does not use install_runtime.py VERSION {version}; point the required lane at requirements-runtime-qdrant-memory-{version}.txt"
+            )
+    for readme_name in CATALOG_READMES:
+        path = root / readme_name
+        if path.is_file() and pin not in path.read_text(encoding="utf-8"):
+            errors.append(
+                f"{readme_name}: install example does not pin {pin}; update the published Runtime pin to match install_runtime.py VERSION {version}"
+            )
+    wheel_lock = root / ".github" / "runtime-wheel-locks" / f"requirements-runtime-qdrant-memory-{version}.txt"
+    if not wheel_lock.is_file():
+        errors.append(
+            f"{wheel_lock.relative_to(root)}: missing hash lock for install_runtime.py VERSION {version}; add the wheel lock before bumping VERSION"
+        )
+    current_source = root / ".github" / "requirements-current-runtime-ci.in"
+    if current_source.is_file() and f"hermes-plugin-qdrant-memory[mcp]=={version}" not in current_source.read_text(encoding="utf-8"):
+        errors.append(
+            f".github/requirements-current-runtime-ci.in: current Runtime pin is not {version}; update the lock source to match install_runtime.py VERSION"
+        )
+    current_lock = root / ".github" / "requirements-current-runtime-ci.txt"
+    if current_lock.is_file() and f"hermes-plugin-qdrant-memory=={version}" not in current_lock.read_text(encoding="utf-8"):
+        errors.append(
+            f".github/requirements-current-runtime-ci.txt: compiled Runtime pin is not {version}; regenerate the lock to match install_runtime.py VERSION"
+        )
+    return errors
+
+
 def validate_repository(root: Path) -> list[str]:
     errors = []
     entries = [p for p in files_under(root) if p.name == ENTRYPOINT]
@@ -150,6 +245,8 @@ def validate_repository(root: Path) -> list[str]:
         if folder.exists():
             for path in folder.rglob("*.py"):
                 errors.extend(check_python_file(path))
+    errors.extend(check_catalog_versions(root))
+    errors.extend(check_runtime_default(root))
     return errors
 
 

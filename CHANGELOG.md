@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Check that README catalog versions match each skill's `metadata.version`,
+  and that the default Runtime pin in CI and install docs matches
+  `qdrant-memory/scripts/install_runtime.py`.
 - Add a Python 3.15 hash-locked CI package leg and Linux-first native
   qualification policy: macOS jobs skip on ordinary/documentation changes,
   native-sensitive changes run a representative native subset, and `main` /
