@@ -17,6 +17,7 @@ from pathlib import Path
 from validate_skills import LEGACY_SKILLS, QDRANT_SKILLS, SKILLS, validate_skill
 
 ROOT = Path(__file__).resolve().parents[1]
+WINDOWS_LOCAL_APP_DATA = "AppData/Local"
 # Effective install directories (project, global) in disposable profiles.
 AGENTS = {
     "codex": (".agents/skills", ".agents/skills"),
@@ -54,7 +55,7 @@ def isolated_env(home: Path) -> dict[str, str]:
     # GIT_CONFIG_GLOBAL against its cwd, turning Windows "nul" into "<cwd>\\nul".
     empty_git_config = (home / "empty.gitconfig").resolve()
     empty_git_config.touch()
-    env.update({"HOME": str(home), "USERPROFILE": str(home), "XDG_CONFIG_HOME": str(home / ".config"), "XDG_STATE_HOME": str(home / ".local/state"), "APPDATA": str(home / "AppData/Roaming"), "LOCALAPPDATA": str(home / "AppData/Local"), "GIT_CONFIG_GLOBAL": str(empty_git_config), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0", "DO_NOT_TRACK": "1", "DISABLE_TELEMETRY": "1", "CI": "1", "NO_COLOR": "1", "PYTHONDONTWRITEBYTECODE": "1"})
+    env.update({"HOME": str(home), "USERPROFILE": str(home), "XDG_CONFIG_HOME": str(home / ".config"), "XDG_STATE_HOME": str(home / ".local/state"), "APPDATA": str(home / "AppData/Roaming"), "LOCALAPPDATA": str(home / WINDOWS_LOCAL_APP_DATA), "GIT_CONFIG_GLOBAL": str(empty_git_config), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0", "DO_NOT_TRACK": "1", "DISABLE_TELEMETRY": "1", "CI": "1", "NO_COLOR": "1", "PYTHONDONTWRITEBYTECODE": "1"})
     return env
 
 
@@ -111,12 +112,18 @@ def selection_cases() -> list[tuple[str, ...]]:
     ]
 
 
-def _host_paths(version: str) -> dict[str, tuple[str, str]]:
+def _host_paths(version: str, *, windows: bool) -> dict[str, tuple[str, str]]:
     # Use the resolved CLI version even when the requested npm tag is "latest".
     parts = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version)
     if parts is None:
         raise ValueError(f"Unexpected skills CLI version: {version!r}")
-    return AGENTS | UNIVERSAL_HOST_PATHS if tuple(map(int, parts.groups())) >= (1, 12, 0) else AGENTS
+    if tuple(map(int, parts.groups())) < (1, 12, 0):
+        return AGENTS
+    paths = AGENTS | UNIVERSAL_HOST_PATHS
+    if windows:
+        # v1.12 also follows Hermes's Windows data-home convention.
+        paths["hermes-agent"] = (".agents/skills", f"{WINDOWS_LOCAL_APP_DATA}/hermes/skills")
+    return paths
 
 
 def _host_folder(paths: tuple[str, str], global_scope: bool, cwd: Path, env: dict[str, str]) -> Path:
@@ -397,7 +404,7 @@ def main() -> int:
         print(f"Python {sys.version.split()[0]}; Node {run(['node', '--version'], temp, env).strip()}; skills {version}", flush=True)
         commands = 0
         if args.only != "update":
-            agents = _host_paths(version)
+            agents = _host_paths(version, windows=os.name == "nt")
             commands += smoke(cli, temp, agents) + github_identifier_tests(cli, temp, agents["hermes-agent"])
         if args.only != "install":
             commands += update_tests(cli, temp)
