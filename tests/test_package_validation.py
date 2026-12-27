@@ -1,4 +1,5 @@
 """Package invariants validated against isolated copies, not wording snapshots."""
+
 import re
 import shutil
 import sys
@@ -15,7 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def skill(tmp_path):
     dest = tmp_path / SKILLS[0]
-    shutil.copytree(ROOT / SKILLS[0], dest, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(
+        ROOT / SKILLS[0], dest, ignore=shutil.ignore_patterns("__pycache__")
+    )
     return dest
 
 
@@ -46,7 +49,7 @@ def test_broken_resource_is_rejected(skill):
 
 def test_invalid_frontmatter_is_rejected(skill):
     p = skill / "SKILL.md"
-    p.write_text(re.sub(r'  version: "[^"]+"', '  version: 4', p.read_text(), count=1))
+    p.write_text(re.sub(r'  version: "[^"]+"', "  version: 4", p.read_text(), count=1))
     assert any("metadata" in error for error in validate_skill(skill))
 
 
@@ -65,7 +68,8 @@ def test_installed_packages_exclude_development_tests():
         offenders = [
             path.relative_to(ROOT / name).as_posix()
             for path in files_under(ROOT / name)
-            if "tests" in path.relative_to(ROOT / name).parts or path.name.startswith("test_")
+            if "tests" in path.relative_to(ROOT / name).parts
+            or path.name.startswith("test_")
         ]
         assert offenders == [], f"{name} ships development tests: {offenders}"
 
@@ -109,7 +113,9 @@ VERSION_SYNC_PATHS = (
 
 def copy_repository_fixture(tmp_path):
     for name in SKILLS:
-        shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(
+            ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("__pycache__")
+        )
     for relative in VERSION_SYNC_PATHS:
         source = ROOT / relative
         destination = tmp_path / relative
@@ -145,7 +151,10 @@ def test_stale_readme_catalog_version_is_rejected(tmp_path):
     )
     errors = validate_repository(tmp_path)
     assert any(
-        "README.md" in error and "qdrant-memory" in error and "0.4.8" in error and "SKILL.md" in error
+        "README.md" in error
+        and "qdrant-memory" in error
+        and "0.4.8" in error
+        and "SKILL.md" in error
         for error in errors
     ), errors
 
@@ -154,11 +163,17 @@ def test_stale_runtime_default_pin_is_rejected(tmp_path):
     """Catch a Runtime bump that updates the installer and leaves CI or README behind."""
     copy_repository_fixture(tmp_path)
     installer = tmp_path / "qdrant-memory/scripts/install_runtime.py"
-    current = re.search(r'^VERSION = "([^"]+)"', installer.read_text(encoding="utf-8"), re.M).group(1)
+    current = re.search(
+        r'^VERSION = "([^"]+)"', installer.read_text(encoding="utf-8"), re.M
+    ).group(1)
     bumped = current.rsplit(".", 1)[0] + "." + str(int(current.rsplit(".", 1)[1]) + 1)
     installer.write_text(
-        installer.read_text(encoding="utf-8").replace(f'VERSION = "{current}"', f'VERSION = "{bumped}"', 1),
+        installer.read_text(encoding="utf-8").replace(
+            f'VERSION = "{current}"', f'VERSION = "{bumped}"', 1
+        ),
         encoding="utf-8",
     )
     errors = validate_repository(tmp_path)
-    assert any(bumped in error and "install_runtime.py" in error for error in errors), errors
+    assert any(bumped in error and "install_runtime.py" in error for error in errors), (
+        errors
+    )

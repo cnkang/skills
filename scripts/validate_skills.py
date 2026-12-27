@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate discoverability and self-contained Agent Skills packages (requires PyYAML)."""
+
 from __future__ import annotations
 
 import argparse
@@ -10,14 +11,28 @@ from urllib.parse import unquote
 
 import yaml
 
-LEGACY_SKILLS = ("conventional-commit-batcher", "dev-jev", "repository-quality-gate-fixer", "sonarcloud-link-inspector")
+LEGACY_SKILLS = (
+    "conventional-commit-batcher",
+    "dev-jev",
+    "repository-quality-gate-fixer",
+    "sonarcloud-link-inspector",
+)
 QDRANT_SKILLS = ("qdrant-memory",)
 # Deliberate catalog changes only; never discover fixtures or nested packages as skills.
 SKILLS = LEGACY_SKILLS + QDRANT_SKILLS
-FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+FIELDS = {
+    "name",
+    "description",
+    "license",
+    "compatibility",
+    "metadata",
+    "allowed-tools",
+}
 ENTRYPOINT = "SKILL.md"
 LINK = re.compile(r"\[[^\]]*\]\(([^\s)]+)(?:\s[^)]*)?\)")
-RESOURCE = re.compile(r"(?<![\w/])(?:scripts|references|examples|assets|agents)/[\w./-]+")
+RESOURCE = re.compile(
+    r"(?<![\w/])(?:scripts|references|examples|assets|agents)/[\w./-]+"
+)
 IGNORED = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache"}
 CATALOG_READMES = ("README.md", "README_zh-CN.md")
 CATALOG_ROW = re.compile(
@@ -28,7 +43,12 @@ RUNTIME_PIN = "hermes-plugin-qdrant-memory[mcp]=={version}"
 
 
 def files_under(root: Path):
-    return (p for p in root.rglob("*") if p.is_file() and not any(part in IGNORED for part in p.relative_to(root).parts))
+    return (
+        p
+        for p in root.rglob("*")
+        if p.is_file()
+        and not any(part in IGNORED for part in p.relative_to(root).parts)
+    )
 
 
 def frontmatter(path: Path) -> dict:
@@ -58,13 +78,20 @@ def check_identity(root: Path, data: dict) -> list[str]:
     """Check the required frontmatter fields and their value constraints."""
     errors: list[str] = []
     name = data.get("name")
-    if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or len(name) > 64 or name != root.name:
+    if (
+        not isinstance(name, str)
+        or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name)
+        or len(name) > 64
+        or name != root.name
+    ):
         errors.append(f"{root}: name must match folder and naming constraints")
     if set(data) - FIELDS:
         errors.append(f"{root}: unsupported fields {sorted(set(data) - FIELDS)}")
     for field, limit in (("description", 1024), ("compatibility", 500)):
         value = data.get(field)
-        if (field == "description" or value is not None) and (not isinstance(value, str) or not 0 < len(value) <= limit):
+        if (field == "description" or value is not None) and (
+            not isinstance(value, str) or not 0 < len(value) <= limit
+        ):
             errors.append(f"{root}: invalid {field}")
     errors.extend(check_metadata(root, data))
     if data.get("license") != "MIT" or not (root / "LICENSE").is_file():
@@ -74,7 +101,9 @@ def check_identity(root: Path, data: dict) -> list[str]:
 
 def check_metadata(root: Path, data: dict) -> list[str]:
     metadata = data.get("metadata", {})
-    if not isinstance(metadata, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in metadata.items()):
+    if not isinstance(metadata, dict) or not all(
+        isinstance(k, str) and isinstance(v, str) for k, v in metadata.items()
+    ):
         return [f"{root}: metadata must map strings to strings"]
     if not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][\w.-]+)?", metadata.get("version", "")):
         return [f"{root}: metadata.version must be a quoted semantic version"]
@@ -146,7 +175,9 @@ def validate_skill(root: Path) -> list[str]:
 
 def skill_version(root: Path, name: str) -> str | None:
     try:
-        version = frontmatter(root / name / ENTRYPOINT).get("metadata", {}).get("version")
+        version = (
+            frontmatter(root / name / ENTRYPOINT).get("metadata", {}).get("version")
+        )
     except (ValueError, OSError, yaml.YAMLError, AttributeError):
         return None
     return version if isinstance(version, str) else None
@@ -158,9 +189,14 @@ def check_catalog_versions(root: Path) -> list[str]:
     for readme_name in CATALOG_READMES:
         path = root / readme_name
         if not path.is_file():
-            errors.append(f"{readme_name}: missing catalog; copy each SKILL.md metadata.version into the Version column")
+            errors.append(
+                f"{readme_name}: missing catalog; copy each SKILL.md metadata.version into the Version column"
+            )
             continue
-        found = {match.group("name"): match.group("version") for match in CATALOG_ROW.finditer(path.read_text(encoding="utf-8"))}
+        found = {
+            match.group("name"): match.group("version")
+            for match in CATALOG_ROW.finditer(path.read_text(encoding="utf-8"))
+        }
         for name, version in expected.items():
             if version is None:
                 continue
@@ -185,7 +221,9 @@ def installer_runtime_version(root: Path) -> str | None:
 def check_runtime_default(root: Path) -> list[str]:
     version = installer_runtime_version(root)
     if version is None:
-        return ["qdrant-memory/scripts/install_runtime.py: missing VERSION = \"x.y.z\" default"]
+        return [
+            'qdrant-memory/scripts/install_runtime.py: missing VERSION = "x.y.z" default'
+        ]
     errors: list[str] = []
     pin = RUNTIME_PIN.format(version=version)
     workflow = root / ".github" / "workflows" / "validate.yml"
@@ -196,7 +234,9 @@ def check_runtime_default(root: Path) -> list[str]:
     else:
         text = workflow.read_text(encoding="utf-8")
         runtime_envs = re.findall(r"QDRANT_RUNTIME_VERSION: '([^']+)'", text)
-        install_envs = re.findall(r"QDRANT_SKILL_INSTALL_DEFAULT_VERSION: '([^']+)'", text)
+        install_envs = re.findall(
+            r"QDRANT_SKILL_INSTALL_DEFAULT_VERSION: '([^']+)'", text
+        )
         if not runtime_envs or any(found != version for found in runtime_envs):
             errors.append(
                 f".github/workflows/validate.yml: QDRANT_RUNTIME_VERSION is {runtime_envs or ['missing']} but install_runtime.py VERSION is {version}; set every required-lane QDRANT_RUNTIME_VERSION to {version}"
@@ -215,18 +255,31 @@ def check_runtime_default(root: Path) -> list[str]:
             errors.append(
                 f"{readme_name}: install example does not pin {pin}; update the published Runtime pin to match install_runtime.py VERSION {version}"
             )
-    wheel_lock = root / ".github" / "runtime-wheel-locks" / f"requirements-runtime-qdrant-memory-{version}.txt"
+    wheel_lock = (
+        root
+        / ".github"
+        / "runtime-wheel-locks"
+        / f"requirements-runtime-qdrant-memory-{version}.txt"
+    )
     if not wheel_lock.is_file():
         errors.append(
             f"{wheel_lock.relative_to(root)}: missing hash lock for install_runtime.py VERSION {version}; add the wheel lock before bumping VERSION"
         )
     current_source = root / ".github" / "requirements-current-runtime-ci.in"
-    if current_source.is_file() and f"hermes-plugin-qdrant-memory[mcp]=={version}" not in current_source.read_text(encoding="utf-8"):
+    if (
+        current_source.is_file()
+        and f"hermes-plugin-qdrant-memory[mcp]=={version}"
+        not in current_source.read_text(encoding="utf-8")
+    ):
         errors.append(
             f".github/requirements-current-runtime-ci.in: current Runtime pin is not {version}; update the lock source to match install_runtime.py VERSION"
         )
     current_lock = root / ".github" / "requirements-current-runtime-ci.txt"
-    if current_lock.is_file() and f"hermes-plugin-qdrant-memory=={version}" not in current_lock.read_text(encoding="utf-8"):
+    if (
+        current_lock.is_file()
+        and f"hermes-plugin-qdrant-memory=={version}"
+        not in current_lock.read_text(encoding="utf-8")
+    ):
         errors.append(
             f".github/requirements-current-runtime-ci.txt: compiled Runtime pin is not {version}; regenerate the lock to match install_runtime.py VERSION"
         )
@@ -238,7 +291,10 @@ def validate_repository(root: Path) -> list[str]:
     entries = [p for p in files_under(root) if p.name == ENTRYPOINT]
     expected = {root / name / ENTRYPOINT for name in SKILLS}
     if set(entries) != expected:
-        errors.append("repository must expose exactly the controlled unique top-level skill entrypoints: " + ", ".join(SKILLS))
+        errors.append(
+            "repository must expose exactly the controlled unique top-level skill entrypoints: "
+            + ", ".join(SKILLS)
+        )
     for name in SKILLS:
         errors.extend(validate_skill(root / name))
     for folder in (root / "scripts", root / "tests"):
@@ -255,9 +311,15 @@ def validate_repository(root: Path) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("path", nargs="?", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument(
+        "path", nargs="?", type=Path, default=Path(__file__).resolve().parents[1]
+    )
     args = parser.parse_args()
-    errors = validate_skill(args.path) if (args.path / ENTRYPOINT).exists() else validate_repository(args.path)
+    errors = (
+        validate_skill(args.path)
+        if (args.path / ENTRYPOINT).exists()
+        else validate_repository(args.path)
+    )
     for error in errors:
         print(error)
     if not errors:
