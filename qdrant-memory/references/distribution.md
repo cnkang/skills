@@ -60,8 +60,7 @@ MCP repository `main` at
 [`59eaae7c57ca5293faa4128a3baa1417b0862f91`](https://github.com/cnkang/qdrant-memory-mcp/tree/59eaae7c57ca5293faa4128a3baa1417b0862f91)
 has source metadata that differs from the latest npm packages:
 `integrations/managed` describes Launcher rc.16 and Runtime 0.8.0, and
-`launcher-source.json` describes Launcher rc.15 and Runtime 0.7.3. Its
-`release-channels.json` still records DSH Bundle rc.8. These implementation
+`launcher-source.json` describes Launcher rc.15 and Runtime 0.7.3. These implementation
 pins are unchanged. Use the published npm package or the selected connector's
 release ZIP to determine what that route installs. Do not combine a source
 checkout's metadata with a different installed package.
