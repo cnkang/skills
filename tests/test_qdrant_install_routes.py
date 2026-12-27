@@ -1,5 +1,6 @@
 """Prevent the distributed qdrant-memory skill from drifting across install paths."""
 
+import re
 import sys
 from pathlib import Path
 
@@ -64,9 +65,9 @@ def test_dsh_public_prerelease_and_acceptance_are_separate():
     assert "Roll back to public Bundle" not in text
     assert "#alternative-pythonuvx-overlay" in text
     assert "#备选pythonuvx-overlay" in text
-    assert "`0.1.0-rc.16`, which provisions Runtime 0.8.0" in text
+    assert "`0.1.0-rc.18`, which provisions Runtime 0.8.1" in text
     assert "requires Node.js `^24.22.3 || >=26.13.1`" in text
-    assert "dsh plugin --profile PROFILE add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.8" in text
+    assert "dsh plugin --profile PROFILE add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.10" in text
     assert "real-model" in text
     assert "protected Cloud" in text
     for page in (skill, text):
@@ -76,11 +77,11 @@ def test_dsh_public_prerelease_and_acceptance_are_separate():
         assert "0.2.x" in normalized
         assert "rc.7" not in normalized
     assert "versioned npm package" in text
-    assert "qdrant-memory-dsh-bundle/v/0.2.0-rc.8" in text
+    assert "qdrant-memory-dsh-bundle/v/0.2.0-rc.10" in text
     assert "isolated install, rollback and removal passed" in text.lower()
     for name in ("README.md", "README_zh-CN.md"):
         readme = (ROOT / name).read_text(encoding="utf-8")
-        assert "releases/tag/dsh-bundle-v0.2.0-rc.8" in readme
+        assert "releases/tag/dsh-bundle-v0.2.0-rc.10" in readme
         assert "0.3.0-rc.4" in readme
     assert "dsh --version" in text
     # Older snapshots document hosts that are no longer supported.
@@ -90,4 +91,4 @@ def test_dsh_public_prerelease_and_acceptance_are_separate():
     assert "Desktop GUI acceptance remain unverified" in text
     assert "source candidate is not a published" not in text
     assert "currently published Bundle remains 0.1.6" not in text
-    assert "0.2.0-rc.1" not in text
+    assert re.search(r"0\.2\.0-rc\.1(?!\d)", text) is None

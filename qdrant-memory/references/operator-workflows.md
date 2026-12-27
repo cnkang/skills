@@ -9,7 +9,7 @@ installed Runtime CLI. Do not turn CLI maintenance into additional MCP tools.
 ## New isolated local profile
 
 Use this path only when the user wants a new profile and confirms a new
-user-controlled directory. The supported Runtime 0.7.3 `setup` command creates a
+user-controlled directory. The published Runtime 0.8.1 `setup` command (also available in Runtime 0.8.0) creates a
 private embedded profile and initializes its collection. It requires an
 explicit embedding-provider choice. For the recommended local CPU option:
 
@@ -76,7 +76,7 @@ local Ledger state. If the collection or fingerprint is incompatible, stop and
 explain the mismatch. Do not rebuild, re-embed or create a replacement
 collection without a separate, explicit migration decision.
 
-## Adopt a policy on an existing destination (Runtime 0.7.3)
+## Adopt a policy on an existing destination (Runtime 0.7.3 and later)
 
 A destination written by an earlier Runtime keeps serving its dense path. It is
 reported as `legacy` until an operator applies a plan. Do not treat a missing
@@ -103,7 +103,7 @@ qdrant-memory --home "/absolute/profile" upgrade resume --plan PLAN_ID --policy 
 qdrant-memory --home "/absolute/profile" upgrade status
 ```
 
-Installing Runtime 0.7.3 does not adopt a policy on an existing destination.
+Installing or upgrading Runtime, including to 0.8.1, does not adopt a policy on an existing destination.
 `upgrade plan`, `apply`, `resume` and `status` are operator maintenance commands,
 not ordinary MCP tools. They require an authorized maintenance window with all
 writers stopped.
@@ -115,7 +115,7 @@ type is a blocker: never delete or rebuild that index to make the plan pass.
 commits the effective policy. If it is interrupted, run `upgrade resume` with
 the same plan identifier, provided the stop-write boundary is still intact.
 
-Runtime 0.7.3 binds the plan to the Ledger write watermark and reset epoch. Any
+Since Runtime 0.7.3, the plan is bound to the Ledger write watermark and reset epoch. Any
 Ledger write invalidates the plan, including an update that preserves point IDs
 and record counts; a reset also invalidates it if row IDs happen to repeat.
 Before publishing an embedded recovery point, Runtime verifies the Qdrant

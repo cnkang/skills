@@ -1,9 +1,15 @@
 # Migration workflow
 
+First use [preflight](preflight.md) to determine whether migration is needed.
+Updating the Skill or switching between compatible interfaces to the same
+Qdrant destination does not itself require a data import.
+
 1. Confirm `qdrant-memory --home PROFILE migrate --help`, or the existing
    `hermes qdrant-memory migrate --help` on Hermes, and identify active
    profile, authorized source identities, target destination/collection. If absent,
-   explain [runtime setup](runtime.md) and stop. No automatic setup.
+   check the enabled Hermes plugin's managed executable as described in
+   [commands](commands.md). If neither interface exists, explain
+   [runtime setup](runtime.md) and stop. No automatic setup.
 2. Read [migration commands](migration-commands.md). Keep the source read-only
    and isolated from the target. Dry-run first. Source identities are preserved.
    No CLI scope remapping exists. Review them against the intended target instead

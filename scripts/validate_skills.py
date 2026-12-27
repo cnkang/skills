@@ -247,6 +247,9 @@ def validate_repository(root: Path) -> list[str]:
                 errors.extend(check_python_file(path))
     errors.extend(check_catalog_versions(root))
     errors.extend(check_runtime_default(root))
+    from validate_distribution_docs import check_distribution_docs
+
+    errors.extend(check_distribution_docs(root))
     return errors
 
 

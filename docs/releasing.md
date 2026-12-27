@@ -29,6 +29,16 @@ cross-skill dependencies or automatic installation chains.
    Maintainers configure branch protection
    as appropriate. This repository does not modify remote settings automatically.
 
+When updating Qdrant Memory distribution guidance, first verify the public
+registries and catalogs, then update
+`qdrant-memory/references/distribution.md` and the corresponding current
+documentation in both README languages. `scripts/validate_skills.py` checks
+these documents offline through `scripts/validate_distribution_docs.py`.
+These checks do not change installation pins or establish publication.
+Preserve historical changelog entries and validation records. After publishing
+an approved Skills snapshot, record its tag and move the corresponding
+changelog entries out of `Unreleased`.
+
 The default branch is the continuous-update channel. CLI updates follow recorded
 source/path/ref and folder content, not `metadata.version` ordering. Documentation
 outside a skill does not change that skill's runtime package hash.

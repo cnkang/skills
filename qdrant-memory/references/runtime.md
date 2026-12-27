@@ -1,13 +1,19 @@
 # Runtime availability
 
+Hermes users should start with the official native Plugin Catalog; follow
+[Hermes interface choice](../SKILL.md#hermes-interface-choice). The standalone
+installation below is for non-Hermes agents or an explicitly chosen standalone
+or MCP route.
+
 This skill supplies instructions. The shared [Qdrant memory backend](https://github.com/cnkang/hermes-plugin-qdrant-memory) supplies storage, embeddings, scope, ledger, ownership and recovery. Its repository name preserves the original Hermes plugin distribution. The standalone CLI and stdio MCP do not require Hermes.
 
 The private compatibility examples pin Runtime 0.2.2 and MCP distribution 0.1.3,
 the verified private compatibility baseline for this skill. These minimum
 versions do not provide the Runtime 0.5.0 Owner controls. This skill targets
-Runtime 0.8.1. Its `mcp` extra provides the standalone stdio server directly.
+published Runtime 0.8.1 (GitHub and PyPI, 2026-12-20). See
+[distribution versions](distribution.md) for other routes and development source. Its `mcp` extra provides the standalone stdio server directly.
 The separately versioned metadata-only [MCP distribution](https://pypi.org/project/qdrant-memory-mcp/)
-is published at 0.4.0 and still pins Runtime 0.8.0. Choose one installation
+is published. MCP 0.4.0 still pins Runtime 0.8.0. Choose one installation
 route per environment; the distribution versions are independent.
 Runtime 0.8.1 and MCP 0.4.0 support MCP Python SDK 1.x and 2.x. The
 published Runtime preserves Hermes Native (Hermes 1.0.1+) and both standalone SDK
@@ -27,6 +33,10 @@ Older CPU profiles may use FastEmbed 0.9.0. Runtime 0.5.5 and later use the
 store for rollback. An authorized upgrade exports through the old Runtime and
 re-embeds into a new profile/collection, verifies, then switches clients. Never
 edit stored fingerprints or ready markers to force compatibility.
+Published Runtime 0.8.0 and 0.8.1 both use FastEmbed 0.9.1. Runtime development
+commit `ac38e4b255ab0bc848ddadb9c34c90b02c5bb91b` changes the unpublished local
+extra to FastEmbed 0.10.0 and changes the CPU embedding fingerprint again.
+That development change is not part of the published installation.
 
 Since Runtime 0.6.0, explicit CPU model preparation allows fifteen minutes per
 artifact within a thirty-minute total network budget, enforcing pinned
@@ -145,7 +155,8 @@ dependencies. Do not install dependencies or change settings merely on skill loa
 
 ## Install a missing backend
 
-When setup is authorized and neither compatible MCP tools nor a working CLI is
+First follow [preflight](preflight.md). For Hermes, use the official native
+Plugin Catalog first. When standalone setup is authorized and neither compatible MCP tools nor a working CLI is
 available, the agent can run the installed skill's [installer](../scripts/install_runtime.py):
 
 ```bash
@@ -225,9 +236,9 @@ qdrant-memory --home /private/path/profile doctor
 qdrant-memory --home /private/path/profile search --query 'review preferences'
 ```
 
-Initialize only an authorized target. `--help` proves interface availability, not service readiness. Connect MCP through [agent setup](agent-setup.md), or use the supported standalone CLI. Never substitute private Python calls or direct Qdrant access.
+Initialize only a confirmed new, empty and authorized target. For an existing profile, start with `status` and do not rerun `init`. `--help` proves interface availability, not service readiness. Connect MCP through [agent setup](agent-setup.md), or use the supported standalone CLI. Never substitute private Python calls or direct Qdrant access.
 
-Existing Hermes users can retain their MemoryProvider and `hermes qdrant-memory` maintenance/migration commands. Follow [Hermes setup](https://github.com/cnkang/hermes-plugin-qdrant-memory#readme) for that integration. Automatic extraction and prefetch remain Hermes lifecycle features. Standalone exposes explicit operations.
+Existing Hermes users can retain their MemoryProvider. Start new Hermes installations with the official native Plugin Catalog, as described in [Hermes interface choice](../SKILL.md#hermes-interface-choice). For maintenance/migration, use `hermes qdrant-memory` when the host exposes it, or the executable in the enabled plugin's Hermes-managed environment; see [commands](commands.md). Automatic extraction and prefetch remain Hermes lifecycle features. Standalone exposes explicit operations.
 
 MCP and CRUD use one fixed operator-configured profile scope. MCP client names and model arguments cannot select identities. Separate users' profiles and process credentials. Operator maintenance can select broader scopes. Check every selector. Embedded storage requires exclusive access. WriterLease coordinates a profile's writers, not distributed writers across independent profiles.
 

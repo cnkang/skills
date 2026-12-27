@@ -2,9 +2,23 @@
 
 Use the [Qdrant Memory connector guide](https://github.com/cnkang/qdrant-memory-mcp/tree/main/integrations/workbuddy).
 The [published Connector 0.2.7 ZIP](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.7)
-pins Launcher 0.1.0-rc.16 and Runtime 0.8.0. The separate Python/uvx route
+pins Launcher 0.1.0-rc.16 and Runtime 0.8.0, and embeds Skill 0.4.10 at
+`85f50ff8a880538031f27cab42c9976f571f9b2b`. The separate Python/uvx route
 uses MCP 0.4.0 with Runtime 0.8.0. A Release ZIP does not establish
 WorkBuddy Marketplace or Desktop GUI acceptance.
+
+As checked on 2026-12-27, Connector 0.2.8 remains a draft at tag
+`workbuddy-v0.2.8` (`a669758f06a88f5556acfc5374dff289abb70076`), with no public
+GitHub release. It prepares Launcher 0.1.0-rc.18, Runtime 0.8.1 and Skill
+0.4.11. Preserve the draft; use published 0.2.7 for public installation.
+Updating the standalone Skill does not update the Skill or Runtime embedded
+in either connector.
+
+The connector requires WorkBuddy 5.0.0 or newer. Verify the downloaded ZIP
+against its SHA-256 file. The managed connector uses its own
+`profiles/workbuddy/local` under the managed data root; a custom Python/uvx
+connection uses the profile passed with `--home`. Choose one of these routes
+and preserve the existing profile during an authorized update.
 The connector packages this canonical Skill at an exact commit. Keep its body
 and references together. WorkBuddy-specific metadata belongs to the connector.
 

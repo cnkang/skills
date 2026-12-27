@@ -143,9 +143,21 @@ Pi 1.3.0 session tests and Hermes MemoryManager tests use deterministic models.
 These tests do not establish accuracy with real models. They do not establish
 user interface acceptance.
 
-Codex, DSH, WorkBuddy, and OpenCode require explicit MCP use or assisted
-operation. Automatic operation requires an official adapter and tests for that
-agent. Skill instructions alone do not provide lifecycle hooks.
+The current [Pi extension](https://github.com/cnkang/qdrant-memory-mcp/blob/59eaae7c57ca5293faa4128a3baa1417b0862f91/integrations/pi/owner-memory.mjs)
+invokes `remote-call` and `remote-event` with `--url`, optional `--ca-file`,
+and `--tool qdrant_memory_search` for recall. Published Runtime 0.8.1 retains
+those command arguments. The MCP repository at that commit configures its
+Owner lifecycle CI with Runtime 0.8.0 and Hermes 1.0.1. Its Pi guide records
+2026-12-13 tests with Pi 1.5.2 and 1.10.0 against Runtime 0.7.3.
+Compatibility of this extension with Runtime 0.8.1 is therefore based on
+source inspection; run a separately authorized acceptance check before
+claiming verified host support. Keep all Pi packages on the same version.
+
+Ordinary Codex, DSH, WorkBuddy, and OpenCode connections use explicit MCP or
+assisted operation. DSH Bundle rc.10 also contains a separately enabled Native
+lifecycle adapter; see [DSH setup](dsh.md). The experimental Codex lifecycle
+adapter is separate from the official Codex plugin; see [Codex](codex.md).
+Skill instructions alone do not provide lifecycle hooks.
 
 Read the [Runtime guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/60762c3e39f4cb3419f6e983aeb61833952bf216/docs/shared-memory/remote-owner.md)
 for deployment, migration, rollback, and security details.

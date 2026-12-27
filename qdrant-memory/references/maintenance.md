@@ -5,6 +5,8 @@ Protected shared destinations reject ordinary writer/maintenance admission. Use 
 1. Confirm `qdrant-memory --home PROFILE --help`, or the existing
    `hermes qdrant-memory --help` when using Hermes. Missing CLI means stop and
    explain [runtime setup](runtime.md), not automatically install/reconfigure.
+   If Hermes does not expose that subcommand, check for the executable in the
+   enabled plugin's managed environment as described in [commands](commands.md).
 2. Identify the explicit standalone profile (or active Hermes profile), destination/collection and authorized
    user/agent. Start with local `status`. Do not print config secrets. Collection
    overrides affect the command only, not saved provider configuration.
@@ -16,7 +18,7 @@ Protected shared destinations reject ordinary writer/maintenance admission. Use 
    authorization. Read [recovery/deletion](maintenance-recovery.md) for backlog,
    ownership errors or any `delete-all` request.
 
-Only status is fully local/side-effect-free. Diagnostics/inventory open Ledger
+Only status and, on Runtime 0.8.0 or 0.8.1, health are fully local/side-effect-free. Diagnostics/inventory open Ledger
 and may create/migrate local state. Export writes sensitive local content. Never
 automatically confirm deletion, overwrite exports, expand to all agents, clear a
 collection to fix diagnostics, or stop a shared gateway without authorization.

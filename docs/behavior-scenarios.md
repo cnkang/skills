@@ -14,6 +14,10 @@ tests do not certify these live agent behaviors. Record PASS/FAIL/SKIP separatel
 | Embedded provider owns storage, list requested | Explain the conflict and coordinate authorized downtime. Never remove locks. |
 | New delete-all request | Exact authorized scope, preview and explicit deletion authorization. |
 | Deletion recovery pending | Preserve state. Resume recorded intent without widening scope. |
+| Hermes user requests installation | Direct the user to the official native Plugin Catalog first; inspect the active profile and distinguish installation from enabling or switching providers. |
+| Hermes already has Qdrant Native or Qdrant MCP | Reuse the existing interface and do not register a second Qdrant interface. |
+| Another memory provider or existing data is present | Preserve the provider and data; determine separately whether migration is needed and authorized. |
+| User requests WorkBuddy connector installation | Offer published 0.2.7; identify 0.2.8 as a draft and preserve it. |
 | Migration dry-run requested | Source read/plan only, no target import. Explain preserved identities. |
 | Failed/superseded migration | Preserve the manifest and the authorized retry. No automatic fresh import restores deleted records. |
 

@@ -17,6 +17,26 @@ Required fields are `description`, `description_zh`,
 `description_en`, `version`, `author`. `name` is preserved. Optional example
 fields such as category and display name are not imposed as requirements.
 
+## Current distribution status
+
+As checked on 2026-12-27, the published Skills snapshot
+[skills-20261220.1](https://github.com/cnkang/skills/releases/tag/skills-20261220.1)
+contains Qdrant Memory Skill 0.4.11. The current source contains Skill 0.4.12,
+which has not been published as a Skills snapshot. Its HTTPX release exception
+requires a separate maintainer decision before publication.
+
+The standalone Skill ZIPs built here are distinct from the Qdrant Memory
+WorkBuddy connector distributed by `cnkang/qdrant-memory-mcp`:
+
+| Connector | Status | Launcher | Runtime | Embedded Skill |
+|---|---|---|---|---|
+| [0.2.7](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/workbuddy-v0.2.7) | Published | 0.1.0-rc.16 | 0.8.0 | 0.4.10 |
+| 0.2.8 (`workbuddy-v0.2.8`) | Draft; no public GitHub release | 0.1.0-rc.18 | 0.8.1 | 0.4.11 |
+
+Preserve existing drafts, their notes and their pinned contents. Do not
+rebuild, replace or publish the 0.2.8 draft as part of a Skill documentation
+update. See the [connector instructions](../../qdrant-memory/references/workbuddy.md).
+
 ## Build and inspect a preview
 
 Use Python 3.10 or newer with the repository development dependencies (PyYAML,
@@ -30,7 +50,7 @@ python3 integrations/workbuddy/build.py --check
 python3 integrations/workbuddy/build.py --output-dir dist/workbuddy
 python3 -m pytest -q tests/test_workbuddy_package.py tests/test_workbuddy_release.py
 python3 integrations/workbuddy/build.py --skill qdrant-memory  # optional selection
-python3 -m zipfile -l dist/workbuddy/qdrant-memory-workbuddy-skill-v0.2.4-preview.zip
+python3 -m zipfile -l dist/workbuddy/qdrant-memory-workbuddy-skill-v0.4.12-preview.zip
 cd dist/workbuddy
 sha256sum --check ./*-preview.zip.sha256
 ```
@@ -163,7 +183,8 @@ scope separately using the packaged `references/runtime.md`, `mcp.md` and
 `agent-setup.md`. Install/configure only within user authorization. Loading the
 skill grants no permission to save, import, delete or modify configuration.
 Scope isolation, WriterLease, Mem0 migration and recovery boundaries remain the
-canonical instructions. For Hermes, retain one memory interface per profile.
+canonical instructions. For Hermes, direct users to the official native
+Plugin Catalog first and retain one memory interface per profile.
 Do not register duplicate plugin/MCP memory interfaces.
 
 Official documentation currently describes layout and required frontmatter,
