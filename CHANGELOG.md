@@ -5,14 +5,31 @@
 - Check that README catalog versions match each skill's `metadata.version`,
   and that the default Runtime pin in CI and install docs matches
   `qdrant-memory/scripts/install_runtime.py`.
-- Add a Python 3.15 hash-locked CI package leg and Linux-first native
-  qualification policy: macOS jobs skip on ordinary/documentation changes,
-  native-sensitive changes run a representative native subset, and `main` /
-  manual full qualification retain the full generic Linux/Windows matrix plus
-  representative native jobs. Rewrite the generic package lock for Python 3.15
-  without adding a new Python 3.14 leg.
-- Document Python 3.15 installer qualification and upstream blockers in
-  [Python 3.15 notes](docs/python-315.md).
+- Extend repository validation to check distribution documentation, install
+  commands, Runtime/MCP dependencies, Hermes Catalog pins, publication status,
+  and consistency between the English and Chinese READMEs.
+
+### qdrant-memory 0.4.12
+
+- Add preflight guidance for identifying the host, installed Skill and Runtime,
+  Native or MCP interface, existing memory, other memory plugins, migration
+  needs, permissions and verification results.
+- Direct Hermes users to the official native Plugin Catalog first and document
+  its published Runtime 0.8.1 pin and the Hermes 1.0.1 fallback catalog.
+- Document published DSH Bundle rc.10 with Launcher rc.18 and Runtime 0.8.1,
+  the official Codex plugin separately from its experimental lifecycle adapter,
+  published WorkBuddy Connector 0.2.7 and draft 0.2.8, and Pi compatibility
+  limits. Add VS Code Copilot and Copilot CLI setup and OpenCode V1/V2 examples.
+- Correct shared-memory guidance to describe the existing opt-in Native Owner
+  capture, and explain how to run maintenance when Hermes does not expose
+  `hermes qdrant-memory`.
+- Align both READMEs and restore the published snapshot headings for Skills
+  0.4.10 and 0.4.11, preserving their historical release notes.
+- No installation pin, dependency lock, provider or memory data changes.
+  Updating this Skill requires no data migration. The HTTPX exception approved
+  for the published 0.4.11 snapshot does not extend to this unreleased version.
+
+## skills-20261220.1 — 2026-12-20 (UTC)
 
 ### qdrant-memory 0.4.11
 
@@ -25,6 +42,17 @@
   SNYK-PYTHON-HTTPX-23352778 finding in the optional Runtime installation.
   Guarded Runtime-owned requests retain their mitigations; host-supplied
   clients are outside that protection. Scans and all other gates are unchanged.
+
+## skills-20261219.1 — 2026-12-19 (UTC)
+
+- Add a Python 3.15 hash-locked CI package leg and Linux-first native
+  qualification policy: macOS jobs skip on ordinary/documentation changes,
+  native-sensitive changes run a representative native subset, and `main` /
+  manual full qualification retain the full generic Linux/Windows matrix plus
+  representative native jobs. Rewrite the generic package lock for Python 3.15
+  without adding a new Python 3.14 leg.
+- Document Python 3.15 installer qualification and upstream blockers in
+  [Python 3.15 notes](docs/python-315.md).
 
 ### qdrant-memory 0.4.10
 

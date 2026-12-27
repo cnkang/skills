@@ -75,9 +75,10 @@ operations guide gives the reconciliation and backup steps.
 
 ## Hermes compatibility and integrations
 
-The Hermes Native Provider remains private and unchanged, including automatic
-extraction and prefetch. Automatic shared extraction in the Native Provider is
-planned, not implemented. Do not register the shared MCP bridge as a duplicate
+The Hermes Native Provider remains private by default, including automatic
+extraction and prefetch. Published Runtime 0.5.0 and later support opt-in
+Native Owner project capture only through an approved grant rule and profile
+allowlist; see [Universal Owner](universal-owner.md). Do not register the shared MCP bridge as a duplicate
 interface in a Hermes profile already using the qdrant-memory Native Provider.
 An explicitly configured Hermes MCP-fallback profile can save to a shared space.
 A new DSH session can recall the canonical record without copied history.

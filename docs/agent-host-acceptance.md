@@ -1,8 +1,9 @@
 # Agent host acceptance
 
-Skill 0.2.4 prepares pinned PyPI Runtime 0.2.1 / MCP distribution 0.1.1 use.
-Until publication, CI explicitly selects the immutable candidate recorded in
-the workflow and runtime reference. Historical host results below retain their
+The current Runtime acceptance lane installs published PyPI Runtime 0.8.1.
+The standalone compatibility lane retains Runtime 0.2.2.
+The original host baseline was prepared for Skill 0.2.4 with Runtime 0.2.1 /
+MCP distribution 0.1.1. Historical host results below retain their
 original revisions and dates. They do not certify the new release or all agents.
 No installer configures an agent, initializes storage or upgrades an existing venv.
 
@@ -123,3 +124,17 @@ executable, profile arguments and enabled local entry. Its project CLI listing
 can reflect a different loaded location. These tests do not certify automatic
 project-config activation, desktop apps or model-driven tool use. No paid model,
 account authentication, production profile or real embedding service is used.
+
+## Pi compatibility with published Runtime 0.8.1
+
+Checked on 2026-12-27 against published Runtime 0.8.1
+(`7d015a3892fa865d9c0e22700c8576e9575681c3`) and MCP repository commit
+`59eaae7c57ca5293faa4128a3baa1417b0862f91`: Runtime 0.8.1 retains stdio MCP
+and the `remote-call` / `remote-event` arguments used by the optional Pi Owner
+extension. The MCP repository configures its Owner lifecycle job with Runtime
+0.8.0. The Pi extension guide records earlier Runtime 0.7.3 tests with Pi 1.5.2
+and 1.10.0. npm lists Pi 1.12.0 as latest.
+
+These are source and configuration checks. They do not add a recorded execution
+of Pi with Runtime 0.8.1 or of Pi 1.12.0 with Qdrant Memory. The existing Pi
+1.1.0 test dependency remains pinned.

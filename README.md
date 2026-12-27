@@ -10,13 +10,13 @@ Five skills for development and Qdrant memory workflows that you can install ind
 | [repository-quality-gate-fixer](repository-quality-gate-fixer/SKILL.md) | 0.8.1 | Audit or fix repository/PR quality gates. The optional probe requires Python 3.10+. Validation uses the project's own toolchain. |
 | [sonarcloud-link-inspector](sonarcloud-link-inspector/SKILL.md) | 1.1.1 | Inspect EU/US SonarCloud links using read-only requests. Requires Python 3.10+, requests, and network access. Private data requires an authorized token supplied through an environment variable. |
 | [dev-jev](dev-jev/SKILL.md) | 0.2.1 | Use available Jev tools for bounded semantic judgment. The provider is optional. Continue the main task when it is unavailable. Telemetry requires Python 3.10+ and uses only the standard library. |
-| [qdrant-memory](qdrant-memory/SKILL.md) | 0.4.11 | Agent-neutral memory tools/CLI with memory policy, taxonomy, search guidance and verified experience capture; plus maintenance, policy upgrade, Mem0 migration and Codex v1/v2 portability. New installs use Runtime 0.8.1. Portable exports preserve a safe exit across harnesses; native adoption requires client verification. Standalone runtime and MCP work without Hermes. |
+| [qdrant-memory](qdrant-memory/SKILL.md) | 0.4.12 | Agent-neutral memory tools/CLI with memory policy, taxonomy, search guidance and verified experience capture; plus maintenance, policy upgrade, Mem0 migration and Codex v1/v2 portability. New installs use Runtime 0.8.1. Portable exports preserve a safe exit across harnesses; native adoption requires client verification. Standalone runtime and MCP work without Hermes. |
 
 Skill entrypoints and bundled instructions use English by default. Installing or loading a skill does not authorize edits, commits, pushes, or remote changes. Skills can cooperate when the task calls for it. There is no mandatory invocation chain.
 
 ## Install one or several skills
 
-Requires Node.js/npm. The verified baseline is `skills 1.7.0`, which requires Node.js **22.20.0+**. Run `npx skills@latest --version` to check the actual CLI version.
+Requires Node.js/npm. The pinned baseline is `skills 1.7.0`; the latest published installer on 2026-12-27 is `skills 1.12.2`. Both require Node.js **22.20.0+**. Run `npx skills@latest --version` to check the actual CLI version.
 
 ```bash
 # List available skills without installing
@@ -35,9 +35,9 @@ npx skills@latest add cnkang/skills --skill repository-quality-gate-fixer sonarc
 npx skills@latest add cnkang/skills --skill dev-jev -a codex -g
 ```
 
-`-a` selects the agent without requiring a separate adapter package. Available IDs include `codex`, `claude-code`, `opencode`, `cursor`, `gemini-cli`, `kiro-cli`, `kimi-code-cli`, `qwen-code`, and `hermes-agent`. Supply multiple IDs to install for multiple hosts.
+`-a` selects the agent without requiring a separate adapter package. Available IDs include `codex`, `claude-code`, `opencode`, `cursor`, `gemini-cli`, `kiro-cli`, `kimi-code-cli`, `qwen-code`, `hermes-agent`, `pi`, and `github-copilot`. Supply multiple IDs to install for multiple hosts.
 
-The default installation uses shared copies and symlinks. Add `--copy` for independent copies or filesystems that do not support links. The current CLI shares project or user-level directories for universal hosts using `.agents/skills`. Check its output for the actual location. Other hosts use their corresponding installation directories. A successful installation verifies file availability. Host discovery and behavior still require live verification.
+The default installation uses shared copies and symlinks. Add `--copy` for independent copies or filesystems that do not support links. The current CLI shares project or user-level directories for universal hosts using `.agents/skills`. Since `skills 1.12.0`, project installations for Kiro CLI, Qwen Code and Hermes also use `.agents/skills`; older versions use host-specific directories. Global Hermes installations use the Hermes data directory (`~/.hermes/skills`, or `%LOCALAPPDATA%\hermes\skills` on Windows with `skills 1.12`). Check its output for the actual location. Other hosts use their corresponding installation directories. A successful installation verifies file availability. Host discovery and behavior still require live verification.
 
 OpenCode supports global installation. PromptScript is a separate agent that supports only project installation. Its restriction does not apply to OpenCode. See [CLI supported agents](https://github.com/vercel-labs/skills#supported-agents) for other host restrictions.
 
@@ -104,6 +104,14 @@ npx skills@latest add cnkang/skills --skill '*' -a codex
 
 Keep the complete skill directory. Copying only `SKILL.md` omits scripts and references. Manual installation does not provide CLI source tracking.
 
+To install a published, fixed snapshot, use its GitHub tree URL:
+
+```bash
+npx skills@latest add https://github.com/cnkang/skills/tree/skills-20261220.1 --skill qdrant-memory -a codex
+```
+
+This example installs published Qdrant Memory Skill 0.4.11. The unpinned `cnkang/skills` source follows `main`. To return a pinned installation to `main`, back up customizations and explicitly add the selected skill again from `cnkang/skills` with the same agent and scope.
+
 ## Development, validation, and releases
 
 ```bash
@@ -136,9 +144,9 @@ judgment and each skill's runtime dependencies.
 explicit edits, maintenance and Mem0 migration instructions. It supports Codex,
 OpenCode, Pi, Hermes and other agents that can call its CLI or MCP tools. Agents can share
 an authorized memory scope or keep private scopes. Install the skill and its
-runtime separately. Skill 0.4.11 updates the optional standalone installer to
+runtime separately. The optional standalone installer installs published
 Runtime 0.8.1. It does not migrate profiles or change providers. The published
-[DSH Bundle rc.8](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.8)
+[DSH Bundle rc.10](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10)
 supports DSH 0.3.0-rc.3 and 0.3.0-rc.4; do not install broken Bundle rc.6.
 The separately authorized explicit MCP overlay still requires DSH 0.3.0-rc.3.
 See [DSH setup](qdrant-memory/references/dsh.md).
@@ -146,7 +154,7 @@ Handoff verification does not establish native adoption.
 Exports remain readable without the service or a subscription. A merge to
 `main` does not publish a Skills snapshot: choose a snapshot from the
 [release list](https://github.com/cnkang/skills/releases) only after it is
-published and its notes include qdrant-memory 0.4.11.
+published and check its notes for the desired qdrant-memory version.
 
 The bundled Runtime installer selects Runtime 0.8.1 and its `mcp` extra. This
 serves stdio MCP directly without the separate metadata-only distribution
@@ -166,11 +174,54 @@ encoded responses before decoding. This reduces decompression exposure on those
 paths; it neither patches HTTPX nor covers HTTP clients supplied by a host.
 Use trusted endpoints that honor identity encoding. See [the Runtime risk record
 and remaining limits](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/v0.8.1/docs/design/httpx-snyk-23352778-decision.md#residual-risks).
-The maintainer approved this known finding for the 0.4.11 snapshot only.
-Scans and other gates are unchanged. Confirm publication in the release list.
+The maintainer approved this known finding for the published 0.4.11 snapshot only.
+Scans and other gates are unchanged. A future snapshot, including one containing
+Skill 0.4.12, requires its own maintainer review of this finding.
+
+### Published versions and development source
+
+Distribution status checked on **2026-12-27**. See the
+[distribution reference](qdrant-memory/references/distribution.md) for exact
+commits, older routes and differences in upstream source pins.
+
+| Route | Version | Availability and Runtime |
+|---|---|---|
+| Qdrant Memory Skill | 0.4.12 | Current source; not yet in a published Skills snapshot. Published snapshot [skills-20261220.1](https://github.com/cnkang/skills/releases/tag/skills-20261220.1) contains 0.4.11. |
+| Runtime / Hermes Native | 0.8.1 | Published on GitHub and PyPI. Native requires Hermes 1.0.1+; latest stable Hermes is 1.1.1. |
+| Official Hermes Plugin Catalog | 0.8.1 | Live catalog and Hermes 1.1.1 bundled catalog provide 0.8.1. Hermes 1.0.1 bundled fallback provides 0.7.3. |
+| Python MCP distribution | 0.4.0 | Published on GitHub, PyPI and the MCP Registry; pins Runtime 0.8.0. |
+| Managed Launcher | 0.1.0-rc.18 | Published npm prerelease; Runtime 0.8.1. |
+| DSH Bundle | 0.2.0-rc.10 | Published npm and GitHub prerelease; Launcher 0.1.0-rc.18 and Runtime 0.8.1. |
+| Codex plugin (`cnkang` marketplace) | 0.1.5 | Installable from GitHub; not submitted to the OpenAI public directory. MCP 0.4.0, Runtime 0.8.0, Skill 0.4.10. |
+| WorkBuddy connector | 0.2.7 | Published GitHub release; Launcher 0.1.0-rc.16, Runtime 0.8.0, Skill 0.4.10. |
+| WorkBuddy connector draft | 0.2.8 | Draft, no public release; Launcher 0.1.0-rc.18, Runtime 0.8.1, Skill 0.4.11. |
+
+Runtime development commit `ac38e4b255ab0bc848ddadb9c34c90b02c5bb91b`
+contains unpublished changes. Published Runtime 0.8.1 uses FastEmbed 0.9.1;
+that development commit uses FastEmbed 0.10.0, which changes the CPU embedding
+fingerprint. Installing from `main` requires an explicit development choice.
+
+### Hermes installation
+
+Hermes users should start with the official native Plugin Catalog. Before
+installing, follow [preflight](qdrant-memory/references/preflight.md) to check
+the selected profile, existing memory and other memory plugins. After the user
+authorizes installation:
+
+```sh
+hermes plugins install qdrant-memory --no-enable
+```
+
+Enable the plugin and run `hermes memory setup` only after separate
+authorization to connect a new destination or switch providers. Use one memory
+interface per Hermes profile: do not enable the Native Provider and register a
+duplicate Qdrant MCP server. See [Hermes interface choice](qdrant-memory/SKILL.md#hermes-interface-choice).
+
+### Standalone Runtime and MCP installation
 
 Do not install unpublished candidates from PyPI.
-The commands pin exact PyPI versions:
+The following commands install the Skill from `main` and pin the exact
+published Runtime version on PyPI:
 
 Direct `venv` and `pip` setup does not run the bundled installer's ACL checks.
 Use a parent directory that only your account can change. This also applies to
@@ -208,8 +259,9 @@ does not execute it. CI exercises real npx distribution, fresh pinned-source
 backend installation, CLI CRUD and MCP discovery/calls using isolated profiles.
 
 Configure the private profile and embedding service following
-[runtime setup](qdrant-memory/references/runtime.md), then initialize an authorized
-collection:
+[runtime setup](qdrant-memory/references/runtime.md), then initialize only a
+confirmed new, empty and authorized collection. For an existing profile, start
+with `status` and skip `init`:
 
 ```bash
 qdrant-memory --home /private/path/profile init
@@ -218,7 +270,7 @@ qdrant-memory --home /private/path/profile search --query 'review preferences'
 ```
 
 Use the executable from the virtual environment (activate it or use its absolute
-path). Connect [Codex, Claude Code, OpenCode or Pi through MCP](qdrant-memory/references/agent-setup.md),
+path). Connect [Codex, Claude Code, OpenCode, Pi or VS Code Copilot through MCP](qdrant-memory/references/agent-setup.md),
 or use the standalone JSON CLI from an agent with command execution. Discover
 the four scoped tools before operations. MCP client names do not grant identity:
 scope comes from the operator's fixed profile configuration.
@@ -265,8 +317,11 @@ Use $qdrant-memory to show the exact outdated memory ID before editing it.
 Use $qdrant-memory to dry-run my authorized JSON migration; do not import yet.
 ```
 
-Hermes users can retain their existing MemoryProvider, native tools and
-`hermes qdrant-memory` commands. Install instructions with
+Hermes users should use the official native Plugin Catalog first, as described
+in [Hermes installation](#hermes-installation). Existing users can retain their
+MemoryProvider and native tools. Use `hermes qdrant-memory` when the host exposes
+it, or the executable in the plugin's Hermes-managed environment.
+Install optional instructions with
 `npx skills@latest add cnkang/skills --skill qdrant-memory -a hermes-agent`
 or `hermes skills install cnkang/skills/qdrant-memory`. Automatic extraction and
 prefetch remain Hermes lifecycle features. Loading a skill does not install

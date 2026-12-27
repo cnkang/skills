@@ -3,6 +3,9 @@
 Use `qdrant-memory --home PROFILE migrate mem0` without Hermes, or the existing
 `hermes qdrant-memory migrate mem0` on Hermes. The options and examples below are
 shared. Replace the command prefix with the selected interface.
+If Hermes does not expose that subcommand, use the enabled plugin's managed
+`qdrant-memory --home PROFILE` executable and follow the standalone file-path
+rules below; see [commands](commands.md).
 Use exactly one of `--source-json PATH` or
 `--source-qdrant-collection NAME`. Optional `--source-config PATH` configures the
 Qdrant source. Without it, the plugin uses source settings derived from the

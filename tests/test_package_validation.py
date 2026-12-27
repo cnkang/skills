@@ -97,6 +97,9 @@ def test_duplicate_name_is_rejected(skill):
 VERSION_SYNC_PATHS = (
     "README.md",
     "README_zh-CN.md",
+    "CHANGELOG.md",
+    "docs/qdrant-memory-compatibility.md",
+    "integrations/workbuddy/README.md",
     ".github/workflows/validate.yml",
     ".github/requirements-current-runtime-ci.in",
     ".github/requirements-current-runtime-ci.txt",

@@ -5,6 +5,37 @@ later. Discover the actual installed `qdrant-memory codex --help` before use;
 the reference alone does not install or upgrade the backend. Keep the Runtime
 as the sole storage engine.
 
+## Codex plugin installation
+
+The official Qdrant Memory plugin for Codex is distributed through the
+`cnkang` GitHub marketplace. Its
+[marketplace entry](https://github.com/cnkang/qdrant-memory-mcp/blob/59eaae7c57ca5293faa4128a3baa1417b0862f91/.agents/plugins/marketplace.json)
+pins [`118543bdb760d88ca0cf687c85bac032f29f68a3`](https://github.com/cnkang/qdrant-memory-mcp/tree/118543bdb760d88ca0cf687c85bac032f29f68a3/plugins/qdrant-memory):
+plugin 0.1.5, MCP 0.4.0, Runtime 0.8.0 and Skill 0.4.10. It is installable
+from that marketplace. Its OpenAI public directory status is `NOT_SUBMITTED`.
+The plugin provides explicit memory tools and contains no lifecycle hooks.
+
+If the user authorizes this plugin, check existing plugins and MCP servers,
+then run:
+
+```sh
+codex plugin marketplace add cnkang/qdrant-memory-mcp --ref main
+codex plugin add qdrant-memory@cnkang --json
+```
+
+If the marketplace is already registered, use
+`codex plugin marketplace upgrade cnkang` only when the user authorizes a
+refresh. Confirm the installed version is 0.1.5 and follow the
+[pinned plugin guide](https://github.com/cnkang/qdrant-memory-mcp/blob/118543bdb760d88ca0cf687c85bac032f29f68a3/plugins/qdrant-memory/README.md)
+for its dedicated Runtime environment. Do not replace that environment with
+Runtime 0.8.1 independently. Choose either this plugin or manual MCP
+registration from [agent setup](agent-setup.md).
+
+The separate [experimental Codex lifecycle adapter](https://github.com/cnkang/qdrant-memory-mcp/tree/59eaae7c57ca5293faa4128a3baa1417b0862f91/integrations/codex-lifecycle)
+0.2.2 is a manually installed preview with hooks. Installing the official
+plugin or this Skill does not install or enable it. Consider it only when the
+user separately authorizes that experiment and its transcript handling.
+
 ## Owner extraction candidate events
 
 Runtime 0.6.1 supports the versioned `qdrant-memory/extraction-v1` input for

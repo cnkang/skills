@@ -47,7 +47,8 @@ Native. Neither the bundled installer nor the published MCP package selects
 this entry point. The client and server negotiate the MCP wire protocol;
 a client in a different process need not use the server's Python SDK major.
 
-Prefer the native plugin for Hermes. Check `hermes plugins list` and follow
+Direct Hermes users to the official native Plugin Catalog first. Check
+`hermes plugins list` and `hermes mcp list`, and follow
 [Hermes interface choice](../SKILL.md#hermes-interface-choice). Do not
 register a duplicate server: both interfaces would contend for one writer lease.
 
@@ -66,10 +67,14 @@ requires the opt-in single-owner service released in Runtime 0.4.0 with explicit
 credential-bound grants. The 0.2.2 compatibility baseline provides sequential
 profile reuse only. It is not a concurrent distributed memory service.
 
-Local integration was verified with Codex CLI 0.160.0 (discovery and add/search),
-OpenCode 2.0.24 (CLI registration plus explicit API connection), and Pi 1.1.0
-(CLI tool discovery). Pi SDK skill loading and shared/private scope E2E are also
-covered. Claude Code setup is documented. It has no recorded local acceptance.
+Local integration on 2026-12-14 used published Runtime 0.7.3 with Codex CLI
+0.170.0, 0.177.4 and 0.178.0-alpha.5, OpenCode 2.5.1, and Pi 1.1.0 and 1.10.0.
+Codex exercised the four memory tools; OpenCode verified its connection;
+Pi verified tool discovery. Earlier 2026-10-12 checks with Codex CLI 0.160.0,
+OpenCode 2.0.24 and Pi 1.1.0 used substring checks and are superseded.
+Pi SDK skill loading and shared/private scope E2E are also covered.
+These historical results do not establish host acceptance with Runtime 0.8.1.
+Claude Code setup is documented. It has no recorded local acceptance.
 Other clients qualify by stdio MCP or CLI compatibility, not by a blanket claim
 that every host/model was tested. See the
 [host acceptance record](https://github.com/cnkang/skills/blob/main/docs/agent-host-acceptance.md)

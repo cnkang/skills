@@ -7,6 +7,14 @@ selected interface. Confirm installed `--help` on version differences and stop
 if an argument is unavailable. Explicit CRUD is covered in [usage](usage.md).
 Only the standalone CLI has those four commands.
 
+Hermes exposes `hermes qdrant-memory` only when the active memory provider's
+CLI can be loaded by that host. If it is absent, use the absolute path of the
+`qdrant-memory` executable in the enabled plugin's Hermes package-manager
+environment, under the active profile's `$HERMES_HOME/installs` directory
+(`Scripts` on Windows, `bin` elsewhere). Pass `--home` with the same Hermes
+profile directory. Check `status` to confirm the destination. Do not install
+a second Runtime or register MCP merely because the Hermes subcommand is absent.
+
 The standalone CLI restricts explicit export and migration file paths to the
 operator's current working directory, including resolved symbolic links. Before
 using `--output`, `--source-json`, or `--source-config`, change to the authorized
@@ -19,6 +27,7 @@ replacement of files or directory links.
 
 | Command | Arguments | Effects and result |
 |---|---|---|
+| `health` | none | Published Runtime 0.8.0 and 0.8.1. Local configuration report only; does not open storage, resolve secrets or verify a connection. |
 | `status` | optional `--collection` | Local config summary only. No service contact or ledger creation. Returns provider, mode, collection, embedding summary, ledger_exists. |
 | `doctor` | optional `--collection` | Opens target and ledger. Probes embedding and collection readiness. Returns diagnostics and `ok`. |
 | `stats` | optional `--collection` | Opens target/ledger and embedding client. Returns points_count, vector_dim, ledger, metrics, embedding_fingerprint. |
@@ -28,7 +37,7 @@ replacement of files or directory links.
 | `retry` | optional `--collection` | Acquires WriterLease, requeues failed ledger work and commits prepared operations. Raw events need trusted provider LLM context on later startup. |
 | `delete-all` | `--user` for new deletion plus optional `--agent`, `--collection`, `--dry-run`, `--confirm`, `--all-agents`, `--resolve-legacy` | Acquires WriterLease even for dry-run. Destructive execution records durable scoped deletion intent. |
 
-Only `status` is fully local and side-effect-free. The diagnostic and inventory
+Only `status` and, where available, `health` are fully local and side-effect-free. The diagnostic and inventory
 commands do not intentionally mutate Qdrant, but open SQLite Ledger (which may
 create/migrate local state). They are not fully local or guaranteed side-effect-free.
 Export additionally writes a local file. Embedded clients need exclusive file

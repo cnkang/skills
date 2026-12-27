@@ -2,9 +2,9 @@
 name: qdrant-memory
 description: Use when a task continues earlier work, depends on a past decision or preference, repeats a known problem, follows an established procedure, or should record a verified lesson. Scoped search, explicit saves with exact-ID updates, maintenance, migration and trust rules for durable agent memory through MCP tools, the standalone CLI or Hermes.
 license: MIT
-compatibility: Requires a configured Qdrant memory runtime and embedding service. Use scoped MCP tools or the qdrant-memory standalone CLI without Hermes. Existing Hermes tools and hermes qdrant-memory remain compatible. Install and configure the runtime separately.
+compatibility: Requires a configured Qdrant memory runtime and embedding service. Use scoped MCP tools or the qdrant-memory standalone CLI without Hermes. Existing Hermes tools remain compatible; use hermes qdrant-memory when the host exposes it. Install and configure the runtime separately.
 metadata:
-  version: "0.4.11"
+  version: "0.4.12"
 ---
 
 # Qdrant memory
@@ -16,11 +16,21 @@ additionally supplies its automatic extraction/prefetch lifecycle.
 
 ## First choose: install, connect existing data, or daily use
 
-- **First install:** Hermes users should start with the Runtime's
+Before installing, connecting or upgrading, follow [preflight](references/preflight.md)
+to identify the host, installed components, existing data and permissions.
+See [distribution versions](references/distribution.md) for published,
+development and draft versions.
+
+- **First install:** Hermes users should start with the official native
+  Hermes Plugin Catalog (`hermes plugins install qdrant-memory`) and follow
+  [Hermes interface choice](#hermes-interface-choice). The Runtime's
   [Agent installation guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md)
-  and use its native Plugin Catalog path. Codex and other non-Hermes agents
-  should use the fixed-version stdio MCP path in the
+  describes host setup. Codex and other non-Hermes agents can use the bundled
+  installer for published Runtime 0.8.1, as described in
+  [runtime setup](references/runtime.md), or the fixed-version MCP 0.4.0 path
+  (Runtime 0.8.0) in the
   [MCP quickstart](https://github.com/cnkang/qdrant-memory-mcp/blob/main/docs/quickstart.md).
+  Choose one route.
 - **Connect an existing backend:** inspect the selected profile, provider,
   collection and embedding model/dimensions read-only first. Installing this
   Skill or a runtime does not authorize provider switching, initialization or
@@ -39,6 +49,8 @@ Read only the reference needed for the request:
 
 | Request | Reference | Required interface |
 |---|---|---|
+| Check installation, host, existing memory, permissions or migration needs | [Preflight](references/preflight.md) | Read-only host and profile inspection |
+| Check published versions, catalog pins and dependency combinations | [Distribution versions](references/distribution.md) | No tool call |
 | New local profile, connect an existing Qdrant, back up/exit or troubleshoot | [Operator workflows](references/operator-workflows.md) | Standalone Runtime CLI for setup/doctor/export; the plugin MCP server exposes only scoped memory tools |
 | Search/save facts, replace/delete by exact ID, inspect provenance | [Usage](references/usage.md) | Scoped MCP/Hermes `qdrant_memory_*` tools or standalone CLI |
 | Tool arguments, results, caps and provenance fields | [Tools](references/tools.md) | Scoped MCP/Hermes `qdrant_memory_*` tools or standalone CLI |
@@ -46,7 +58,7 @@ Read only the reference needed for the request:
 | Decide whether to search, how to phrase a query, or how to report a memory's effect | [Search policy](references/search-policy.md) | Scoped search only |
 | Record a verified engineering lesson or a rejected approach | [Experience capture](references/experience-capture.md) | Authorized `qdrant_memory_add`, or exact-ID `update` |
 | Status, diagnostics, inventory/export, authorized retry/scope deletion | [Maintenance](references/maintenance.md) | Standalone `qdrant-memory --home PROFILE` or existing Hermes CLI |
-| Adopt an existing destination onto the 0.7.3 Qdrant policy | [Operator workflows](references/operator-workflows.md) | Operator CLI `upgrade plan/apply/resume/status`; never exposed through MCP |
+| Adopt an existing destination onto the Qdrant policy introduced in 0.7.3 | [Operator workflows](references/operator-workflows.md) | Operator CLI `upgrade plan/apply/resume/status`; never exposed through MCP |
 | Mem0 JSON/collection dry-run, import, resume/retry-failed, verification | [Migration](references/migration.md) | Selected CLI's `migrate mem0` command |
 | Codex native v1/v2 inspection, migration, handoff or Owner candidate events | [Codex portability](references/codex.md) | Runtime CLI and, for Owner events, a separately verified adapter |
 
@@ -54,7 +66,8 @@ Discover compatible scoped tools first. If absent, use the configured standalone
 CLI. Hermes's existing tools/CLI remain compatible. Read [runtime setup](references/runtime.md),
 [MCP capabilities](references/mcp.md) and [agent setup](references/agent-setup.md)
 when choosing an interface. If the backend is missing and the user has authorized
-setup or use that requires installation, follow runtime setup. Run the bundled
+installation, use the official Plugin Catalog first for Hermes. For a standalone
+or MCP setup, follow runtime setup and run the bundled
 [installer](scripts/install_runtime.py) in a dedicated private environment. Otherwise
 explain the missing dependency. `npx skills` distributes this installer alongside
 the instructions. The skill text alone does not execute the installer. Never invent tools,
@@ -68,9 +81,10 @@ prefix. Match the discovered schema and raw tool suffix. Never invent a tool or
 strip scope checks. Do not install, update to, or enable the published npm Bundle
 `@cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.6`: the tarball omits
 `native/index.js`, so all modes fail to load. Keep existing profiles intact.
-The published DSH Bundle rc.8 supports DSH `0.3.0-rc.3` and `0.3.0-rc.4` only;
-do not set up or enable it on other versions, including 0.2.x and 0.3.0-rc.2.
-Its default Launcher provisions Runtime 0.8.0. The separately authorized
+The published DSH Bundle rc.10 supports DSH `0.3.0-rc.3` and `0.3.0-rc.4` only;
+do not set up or enable it on other versions, including 0.2.x, 0.3.0-rc.2,
+0.3.0-rc.5 and 0.4.0 prereleases.
+Its default Launcher 0.1.0-rc.18 provisions Runtime 0.8.1. The separately authorized
 Python/uvx overlay still requires DSH `0.3.0-rc.3` and does not capture or
 prefetch turns. See [DSH setup](references/dsh.md).
 
@@ -148,29 +162,66 @@ successful resume as proof that every payload stayed unchanged.
 
 ## Hermes interface choice
 
+Always direct Hermes users to the official native Plugin Catalog first.
 Use one memory interface for each Hermes profile. Before you register an
-interface for Hermes, check `hermes plugins list` and inspect the selected
-provider and existing data read-only. If qdrant-memory is already enabled, do
+interface for Hermes, check `hermes plugins list` and `hermes mcp list`, and
+inspect the selected provider and existing data read-only using
+[preflight](references/preflight.md). If qdrant-memory is already enabled, do
 not register a second interface. If the profile has an existing provider or
 memory data and the user authorized installation only, leave the provider
 unchanged and stop before `hermes memory setup` or connecting to a collection.
 Do not request Qdrant credentials just to install the plugin. Ask separately
 before switching providers, connecting a destination or migrating data.
 
+After the user authorizes installation, install the missing plugin from the
+official catalog without enabling it:
+
+```sh
+hermes plugins install qdrant-memory --no-enable
+```
+
+Hermes manages its plugin dependencies. Do not pip-install into the Hermes
+managed environment. If the plugin is already installed, inspect its version
+and retain it unless the user authorizes an upgrade.
+
 Follow the Runtime installation guide only after the user authorizes setup
 of a new, empty destination or a provider switch. Enable the plugin with
 `hermes plugins enable qdrant-memory`, then run the interactive
 `hermes memory setup` and select qdrant-memory only for the authorized target
 profile. If the plugin cannot be used for that profile, register this skill's
-MCP server only when the user chooses that interface. Other agents can still
-use this skill. Runtime 0.8.1 native requires Hermes 1.0.1 or newer. The Catalog uses its own
-immutable source pin and can lag PyPI; check the version Hermes offers. Use the
-[installation guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md)
-for the reviewed fixed-SHA source alternative.
+MCP server only when the user chooses that interface. Never enable the Native
+Provider and a duplicate Qdrant MCP registration in the same Hermes profile.
+Other agents can still use this skill.
+
+Runtime 0.8.1 native requires Hermes 1.0.1 or newer. The Catalog uses its own
+immutable source pin and can lag PyPI; check the version Hermes offers.
+As checked on 2026-12-27, the live official catalog and the catalog bundled
+with the latest stable Hermes 1.1.1 provide published Runtime 0.8.1 at
+`7d015a3892fa865d9c0e22700c8576e9575681c3`. Hermes 1.0.1's bundled fallback
+catalog provides Runtime 0.7.3 at
+`62cf418f3de3ab59dd93989eb5f5c40131317605` when the live catalog is unavailable.
+Check the installed version afterward. If Hermes is older than 1.0.1, retain
+the existing plugin and data until the user authorizes a host upgrade.
+
+Only if the user explicitly chooses a source installation after considering
+the catalog, use the reviewed release commit:
+
+```sh
+hermes plugins install https://github.com/cnkang/hermes-plugin-qdrant-memory --ref 7d015a3892fa865d9c0e22700c8576e9575681c3 --no-enable
+```
+
+See the [installation guide](https://github.com/cnkang/hermes-plugin-qdrant-memory/blob/main/INSTALL.md)
+for host setup. Its moving `main` copy can describe different versions; use
+[distribution versions](references/distribution.md) and the actual catalog
+response to identify the installable version. Installing this optional Skill
+through `hermes skills install cnkang/skills/qdrant-memory` installs instructions
+only.
 
 ## Verification
 
 Check actual tool results or CLI exit status and JSON before claiming success.
-Availability, progress and counts alone are insufficient. Keep secrets and
+Availability, progress and counts alone are insufficient. After installation
+or migration, use the [verification levels](references/preflight.md#verify-success)
+to distinguish installed files, configuration, connection and actual recall. Keep secrets and
 unrequested memory text out of reports. Distinguish explicit operations from
 automatic `sync_turn()`/`prefetch()`. Do not call lifecycle callbacks yourself.
