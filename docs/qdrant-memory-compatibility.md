@@ -96,7 +96,7 @@ agents may use the metadata-only MCP 0.4.0 distribution in a separate
 environment; it still pins Runtime 0.8.0. Both installation routes support
 MCP Python SDK 1.x and 2.x. Hermes uses its native plugin with host-managed dependencies. Only the opt-in `qdrant_memory.modern_mcp` entry
 point requires a dedicated virtual environment, isolated Python (`-I`),
-`mcp>=2.3,<3` and `httpx2>=2.18.1,<3`. The client negotiates the MCP wire
+`mcp>=2.3,<3` and `httpx2>=2.18.2,<3`. The client negotiates the MCP wire
 protocol independently of the server's Python SDK version. Neither this
 Skill nor the published MCP package selects the isolated entry point.
 Do not install an unpublished Runtime or MCP candidate from PyPI. Development/candidate
