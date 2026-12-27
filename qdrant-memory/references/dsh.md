@@ -13,7 +13,7 @@ As checked on 2026-12-27, rc.10 is npm `latest` and `next`, and a
 [published GitHub prerelease](https://github.com/cnkang/qdrant-memory-mcp/releases/tag/dsh-bundle-v0.2.0-rc.10).
 The README embedded in that npm archive still calls rc.10 a candidate; the
 registry and GitHub release establish its publication.
-Newer DSH hosts, including npm `latest` 0.3.0-rc.5, `next` 0.4.0-rc.1 and
+Newer DSH hosts, including 0.3.0-rc.5, npm `latest` and `next` 0.4.0-rc.1 and
 `alpha` 0.4.0-alpha.3, are outside the declared range.
 Check `dsh --version` before any setup. DSH 0.2.x and other 0.3.0 prereleases
 are not supported. On another version, do not install, enable or use
