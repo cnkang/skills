@@ -18,7 +18,9 @@ def test_qdrant_memory_skill_structure_and_links_validate():
 
 def test_install_existing_backend_and_daily_use_are_the_first_routes():
     text = (ROOT / "qdrant-memory/SKILL.md").read_text(encoding="utf-8")
-    assert text.index("## First choose:") < text.index("## Choose the detailed workflow")
+    assert text.index("## First choose:") < text.index(
+        "## Choose the detailed workflow"
+    )
     first = text.split("## Choose the detailed workflow", 1)[0]
     for phrase in ("First install", "Connect an existing backend", "Daily use"):
         assert phrase in first
@@ -67,7 +69,10 @@ def test_dsh_public_prerelease_and_acceptance_are_separate():
     assert "#备选pythonuvx-overlay" in text
     assert "`0.1.0-rc.18`, which provisions Runtime 0.8.1" in text
     assert "requires Node.js `^24.22.3 || >=26.13.1`" in text
-    assert "dsh plugin --profile PROFILE add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.10" in text
+    assert (
+        "dsh plugin --profile PROFILE add @cnkang/qdrant-memory-dsh-bundle@0.2.0-rc.10"
+        in text
+    )
     assert "real-model" in text
     assert "protected Cloud" in text
     for page in (skill, text):
@@ -87,7 +92,10 @@ def test_dsh_public_prerelease_and_acceptance_are_separate():
     # Older snapshots document hosts that are no longer supported.
     assert "8e4931465acd3ec2d5a8e09284847d4276ebaf74" not in text
     # Native rollback differs from Bundle removal; link its own guide.
-    assert "integrations/dsh/native/README.md#migration-rollback-and-troubleshooting" in text
+    assert (
+        "integrations/dsh/native/README.md#migration-rollback-and-troubleshooting"
+        in text
+    )
     assert "Desktop GUI acceptance remain unverified" in text
     assert "source candidate is not a published" not in text
     assert "currently published Bundle remains 0.1.6" not in text
