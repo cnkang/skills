@@ -832,7 +832,7 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r .github/requirements-sonar-ci.txt
           python -m pytest -q tests --cov --cov-report=xml
       - name: Analyze and wait for quality gate
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
