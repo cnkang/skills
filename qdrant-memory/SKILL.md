@@ -195,8 +195,8 @@ Other agents can still use this skill.
 
 Runtime 0.8.1 native requires Hermes 1.0.1 or newer. The Catalog uses its own
 immutable source pin and can lag PyPI; check the version Hermes offers.
-As checked on 2026-12-27, the live official catalog and the catalog bundled
-with the latest stable Hermes 1.1.1 provide published Runtime 0.8.1 at
+As checked on 2026-12-30, the live official catalog and the catalog bundled
+with the latest stable Hermes 1.1.2 provide published Runtime 0.8.1 at
 `7d015a3892fa865d9c0e22700c8576e9575681c3`. Hermes 1.0.1's bundled fallback
 catalog provides Runtime 0.7.3 at
 `62cf418f3de3ab59dd93989eb5f5c40131317605` when the live catalog is unavailable.

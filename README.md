@@ -180,15 +180,15 @@ Skill 0.4.12, requires its own maintainer review of this finding.
 
 ### Published versions and development source
 
-Distribution status checked on **2026-12-27**. See the
+Distribution status checked on **2026-12-30**. See the
 [distribution reference](qdrant-memory/references/distribution.md) for exact
 commits, older routes and differences in upstream source pins.
 
 | Route | Version | Availability and Runtime |
 |---|---|---|
 | Qdrant Memory Skill | 0.4.12 | Current source; not yet in a published Skills snapshot. Published snapshot [skills-20261220.1](https://github.com/cnkang/skills/releases/tag/skills-20261220.1) contains 0.4.11. |
-| Runtime / Hermes Native | 0.8.1 | Published on GitHub and PyPI. Native requires Hermes 1.0.1+; latest stable Hermes is 1.1.1. |
-| Official Hermes Plugin Catalog | 0.8.1 | Live catalog and Hermes 1.1.1 bundled catalog provide 0.8.1. Hermes 1.0.1 bundled fallback provides 0.7.3. |
+| Runtime / Hermes Native | 0.8.1 | Published on GitHub and PyPI. Native requires Hermes 1.0.1+; latest stable Hermes is 1.1.2. |
+| Official Hermes Plugin Catalog | 0.8.1 | Live catalog and Hermes 1.1.2 bundled catalog provide 0.8.1. Hermes 1.0.1 bundled fallback provides 0.7.3. |
 | Python MCP distribution | 0.4.0 | Published on GitHub, PyPI and the MCP Registry; pins Runtime 0.8.0. |
 | Managed Launcher | 0.1.0-rc.18 | Published npm prerelease; Runtime 0.8.1. |
 | DSH Bundle | 0.2.0-rc.10 | Published npm and GitHub prerelease; Launcher 0.1.0-rc.18 and Runtime 0.8.1. |
@@ -196,10 +196,11 @@ commits, older routes and differences in upstream source pins.
 | WorkBuddy connector | 0.2.7 | Published GitHub release; Launcher 0.1.0-rc.16, Runtime 0.8.0, Skill 0.4.10. |
 | WorkBuddy connector draft | 0.2.8 | Draft, no public release; Launcher 0.1.0-rc.18, Runtime 0.8.1, Skill 0.4.11. |
 
-Runtime development commit `ac38e4b255ab0bc848ddadb9c34c90b02c5bb91b`
-contains unpublished changes. Published Runtime 0.8.1 uses FastEmbed 0.9.1;
-that development commit uses FastEmbed 0.10.0, which changes the CPU embedding
-fingerprint. Installing from `main` requires an explicit development choice.
+Checked on 2026-12-30: development commit
+`076c4b876b3b7eb0b3724b0a49dfed25c0aaf15f` contains unpublished changes.
+Published Runtime 0.8.1 uses FastEmbed 0.9.1; that development commit uses
+FastEmbed 0.10.0, which changes the CPU embedding fingerprint. Installing from
+`main` requires an explicit development choice.
 
 ### Hermes installation
 

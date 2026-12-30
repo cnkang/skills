@@ -33,10 +33,11 @@ Older CPU profiles may use FastEmbed 0.9.0. Runtime 0.5.5 and later use the
 store for rollback. An authorized upgrade exports through the old Runtime and
 re-embeds into a new profile/collection, verifies, then switches clients. Never
 edit stored fingerprints or ready markers to force compatibility.
-Published Runtime 0.8.0 and 0.8.1 both use FastEmbed 0.9.1. Runtime development
-commit `ac38e4b255ab0bc848ddadb9c34c90b02c5bb91b` changes the unpublished local
-extra to FastEmbed 0.10.0 and changes the CPU embedding fingerprint again.
-That development change is not part of the published installation.
+Published Runtime 0.8.0 and 0.8.1 both use FastEmbed 0.9.1. Checked on
+2026-12-30: development commit `076c4b876b3b7eb0b3724b0a49dfed25c0aaf15f`
+changes the unpublished local extra to FastEmbed 0.10.0 and changes the CPU
+embedding fingerprint again. That development change is not part of the
+published installation.
 
 Since Runtime 0.6.0, explicit CPU model preparation allows fifteen minutes per
 artifact within a thirty-minute total network budget, enforcing pinned

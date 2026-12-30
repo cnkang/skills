@@ -165,14 +165,14 @@ Runtime 0.8.1 在自己负责且受保护的 Qdrant REST、嵌入、Owner LLM �
 
 ### 已发布版本与开发源码
 
-分发状态核查日期为 **2026-12-27**。准确的提交、旧版安装路径及上游源码固定版本的差异，
+分发状态核查日期为 **2026-12-30**。准确的提交、旧版安装路径及上游源码固定版本的差异，
 参见[分发版本说明](qdrant-memory/references/distribution.md)。
 
 | 安装路径 | 版本 | 可用状态与 Runtime |
 |---|---|---|
 | Qdrant Memory Skill | 0.4.12 | 当前源码版本，尚未包含在已发布的 Skills 快照中。已发布快照 [skills-20261220.1](https://github.com/cnkang/skills/releases/tag/skills-20261220.1) 包含 0.4.11。 |
-| Runtime / Hermes 原生插件 | 0.8.1 | 已发布到 GitHub 和 PyPI。原生插件要求 Hermes 1.0.1+；最新稳定版 Hermes 为 1.1.1。 |
-| 官方 Hermes Plugin Catalog | 0.8.1 | 在线目录及 Hermes 1.1.1 内置目录提供 0.8.1。Hermes 1.0.1 内置的备用目录提供 0.7.3。 |
+| Runtime / Hermes 原生插件 | 0.8.1 | 已发布到 GitHub 和 PyPI。原生插件要求 Hermes 1.0.1+；最新稳定版 Hermes 为 1.1.2。 |
+| 官方 Hermes Plugin Catalog | 0.8.1 | 在线目录及 Hermes 1.1.2 内置目录提供 0.8.1。Hermes 1.0.1 内置的备用目录提供 0.7.3。 |
 | Python MCP 发行包 | 0.4.0 | 已发布到 GitHub、PyPI 和 MCP Registry；固定使用 Runtime 0.8.0。 |
 | 托管 Launcher | 0.1.0-rc.18 | 已发布的 npm 预发布版本；Runtime 0.8.1。 |
 | DSH Bundle | 0.2.0-rc.10 | 已发布的 npm 和 GitHub 预发布版本；Launcher 0.1.0-rc.18 和 Runtime 0.8.1。 |
@@ -180,7 +180,7 @@ Runtime 0.8.1 在自己负责且受保护的 Qdrant REST、嵌入、Owner LLM �
 | WorkBuddy 连接器 | 0.2.7 | 已发布的 GitHub 版本；Launcher 0.1.0-rc.16、Runtime 0.8.0、Skill 0.4.10。 |
 | WorkBuddy 连接器草稿 | 0.2.8 | 草稿，尚无公开发布；Launcher 0.1.0-rc.18、Runtime 0.8.1、Skill 0.4.11。 |
 
-Runtime 开发提交 `ac38e4b255ab0bc848ddadb9c34c90b02c5bb91b`
+2026-12-30 核对：开发提交 `076c4b876b3b7eb0b3724b0a49dfed25c0aaf15f`
 包含尚未发布的变更。已发布的 Runtime 0.8.1 使用 FastEmbed 0.9.1；
 该开发提交使用 FastEmbed 0.10.0，会改变 CPU Embedding 指纹。
 从 `main` 安装需要用户明确选择开发版本。

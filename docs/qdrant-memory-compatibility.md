@@ -15,7 +15,7 @@ shared-scope/private-agent isolation. Installed local Codex/OpenCode/Pi acceptan
 
 ## Host compatibility and evidence
 
-Distribution and source versions below were checked on 2026-12-27. See
+Distribution and source versions below were checked on 2026-12-30. See
 [distribution versions](../qdrant-memory/references/distribution.md).
 "Configured CI" describes the checks defined by this repository; consult the
 CI run for the exact commit to determine its result. Source inspection does
@@ -23,7 +23,7 @@ not establish a successful host run.
 
 | Host | Installation route | Recorded evidence | Remaining boundary |
 |---|---|---|---|
-| Hermes | Official native Plugin Catalog first; Runtime 0.8.1 requires Hermes 1.0.1+ | Current Runtime CI lane uses published Runtime 0.8.1 and Hermes 1.0.3 with deterministic embeddings | Latest stable Hermes 1.1.1 and newer canaries are not the pinned host in this repository's current Runtime lane. Real-model acceptance is separate. |
+| Hermes | Official native Plugin Catalog first; Runtime 0.8.1 requires Hermes 1.0.1+ | Current Runtime CI lane uses published Runtime 0.8.1 and Hermes 1.0.3 with deterministic embeddings | Latest stable Hermes 1.1.2 and newer canaries are not the pinned host in this repository's current Runtime lane. Real-model acceptance is separate. |
 | Codex | `cnkang` marketplace plugin 0.1.5, or manual MCP | Plugin 0.1.5 release documentation records CLI and protected Cloud acceptance with Runtime 0.8.0. Local manual MCP checks on 2026-12-14 used Runtime 0.7.3 | OpenAI public directory: `NOT_SUBMITTED`. Desktop GUI and native-memory adoption remain separate. Experimental lifecycle adapter 0.2.2 is a separate preview. |
 | OpenCode | Manual stdio MCP, with V1 or V2 configuration | 2026-12-14 connection check with OpenCode 2.5.1 and Runtime 0.7.3 | No recorded OpenCode check here with Runtime 0.8.1; connection listing does not inventory tools. |
 | Pi | Built-in `pi mcp` where available, or standalone CLI | Required CI checks Pi 1.1.0 MCP discovery with Runtime 0.2.2; local 2026-12-14 checks used Pi 1.1.0 and 1.10.0 with Runtime 0.7.3 | Runtime 0.8.1 retains the MCP and Pi Owner command interfaces by source inspection. Pi 1.12.0 and Runtime 0.8.1 have no recorded combined acceptance here. |
